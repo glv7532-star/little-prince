@@ -40,7 +40,7 @@ h1{font-family:var(--display);font-weight:700;font-size:2.1rem;line-height:1.1;m
 input[type=range]{width:100%;height:32px;accent-color:var(--c);margin:0}
 .time{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .ctrls{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
-.ctrls .lab{font-size:.9rem;color:var(--muted);margin-left:auto}
+.ctrls .lab{font-size:.9rem;color:var(--muted)}
 .speed{display:flex;gap:6px}
 .speed .btn{min-width:58px;height:44px;font-size:.92rem}
 .speed .btn[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#fff}
@@ -48,14 +48,13 @@ input[type=range]{width:100%;height:32px;accent-color:var(--c);margin:0}
 footer{margin-top:8px;padding-top:12px;border-top:1px solid var(--line);font-size:.78rem;line-height:1.55;color:var(--muted);word-break:keep-all;display:flex;flex-direction:column;gap:4px}
 footer p{margin:0}
 footer a{color:inherit}
-@media (max-width:520px){.ctrls .lab{margin-left:0;width:100%}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>두 주장 듣기</h1>
-    <p class="lead">말하는 이의 주장, 이유, 근거를 생각하며 두 연설을 들어 봅시다. 이어폰을 끼고, 놓친 부분은 10초 뒤로 돌려 다시 들어 보세요.</p>
+    <p class="lead">말하는 이의 주장, 이유, 근거를 생각하며 두 연설을 들어 봅시다. 이어폰을 끼고, 놓친 부분은 진행 막대를 끌어 다시 들어 보세요.</p>
   </header>
 
   <section class="card" style="--c:var(--coralD)" data-src="ethics.mp3">
@@ -95,8 +94,6 @@ document.querySelectorAll(".card").forEach(card=>{
         <div class="time"><span class="cur">0:00</span><span class="dur">-:--</span></div></div>
     </div>
     <div class="ctrls">
-      <button class="btn back">↺ 10초 뒤로</button>
-      <button class="btn fwd">10초 앞으로 ↻</button>
       <span class="lab">빠르기</span>
       <div class="speed">${SPEEDS.map(s=>`<button class="btn" data-s="${s}" aria-pressed="${s===START}">${s}배</button>`).join("")}</div>
     </div>`;
@@ -110,8 +107,6 @@ document.querySelectorAll(".card").forEach(card=>{
   play.onclick=()=>{a.paused?a.play().catch(()=>{}):a.pause()};
   seek.addEventListener("input",()=>{dragging=true;cur.textContent=fmt(+seek.value)});
   seek.addEventListener("change",()=>{a.currentTime=+seek.value;dragging=false});
-  box.querySelector(".back").onclick=()=>{a.currentTime=Math.max(0,a.currentTime-10)};
-  box.querySelector(".fwd").onclick=()=>{a.currentTime=Math.min(a.duration||0,a.currentTime+10)};
   box.querySelectorAll(".speed .btn").forEach(b=>b.onclick=()=>{rate=+b.dataset.s;a.playbackRate=rate;
     box.querySelectorAll(".speed .btn").forEach(x=>x.setAttribute("aria-pressed",x===b))});
   a.src=src; players.push(a);
