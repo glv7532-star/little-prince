@@ -187,7 +187,8 @@ th{color:var(--muted);font-weight:400;white-space:nowrap}
 .stage{border:2px solid var(--accent);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
 .stagehead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .stagehead b{font-family:var(--display);font-size:1.35rem}
-.stagehead .cnt{font-family:var(--display);font-size:1.2rem}
+.stagehead .cnt{font-family:var(--display);font-size:1.05rem;line-height:1.4}
+.stagehead .cnt span{white-space:nowrap}
 .desk{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cand{position:relative;border-radius:12px;padding:12px 8px;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
 .cand.r{background:var(--red-bg)}.cand.b{background:var(--blue-bg)}
@@ -234,7 +235,7 @@ html,body{overscroll-behavior-y:contain}
   <div class="tbar" id="tbar" hidden><b>선생님 바로가기</b><button data-j="1">1단계</button><button data-j="2">2단계</button><button data-j="3">3단계</button><button data-j="4">4단계</button><button data-j="5">마무리</button><button data-j="6">더 해 보기</button><a class="tbar-home" href="https://glv7532-star.github.io/little-prince/?teacher">차시 목록으로</a></div>
   <header>
     <h1>편견을 배우는 AI 면접관</h1>
-    <p class="lead">메아리는 내가 한 말을 그대로 따라 해요. AI도 메아리를 닮았을까요? B612에서 바오밥 싹을 뽑을 '별 정원사'를 뽑는 AI 면접관을 만들어 봐요.</p>
+    <p class="lead">메아리는 내가 한 말을 그대로 따라 해요. AI도 메아리를 닮았을까요? B612에서 바오밥 싹을 뽑을 정원사를 새로 구하기 위해, AI 면접관을 가르쳐 봐요.</p>
   </header>
 
   <nav class="steps" aria-label="단계">
@@ -248,7 +249,7 @@ html,body{overscroll-behavior-y:contain}
   <!-- 1단계 -->
   <section class="card" id="step1">
     <h2>예전 면접관은 누구를 뽑았을까?</h2>
-    <p class="note">예전에는 사람 면접관이 별 정원사를 뽑았어요. 지원자는 두 가지 시험을 봤어요. <b>싹 구별 시험</b>(바오밥 싹과 장미 싹 사진 5장 중 맞힌 개수)과 <b>싹 뽑기 실습</b>(10분 동안 뽑아낸 바오밥 싹 개수)이에요. 카드에는 두 점수와 모자 색이 적혀 있어요. 초록 테두리는 합격한 사람이에요.</p>
+    <p class="note">다른 별들에서는 예전부터 사람 면접관이 정원사를 뽑았어요. 지원자는 두 가지 시험을 봤어요. <b>싹 구별 시험</b>(바오밥 싹과 장미 싹 사진 5장 중 맞힌 개수)과 <b>싹 뽑기 실습</b>(10분 동안 뽑아낸 바오밥 싹 개수)이에요. 카드에는 두 점수와 모자 색이 적혀 있어요. 초록 테두리는 합격한 사람이에요.</p>
     <div class="cards" id="recs"></div>
     <div class="part" style="border-color:var(--accent)">
       <p style="margin:0">예전 면접관은 무엇을 보고 뽑은 것 같나요? 해당하는 것을 모두 골라 보세요.</p>
@@ -330,8 +331,7 @@ html,body{overscroll-behavior-y:contain}
       <div id="stageA"></div>
       <div class="rates" id="rates3" hidden></div>
       <div class="part" id="why3aBox" hidden>
-        <p style="margin:0"><b>점수가 같은데 왜 결과가 갈렸을까요? AI는 왜 이렇게 판단했을까요?</b> 짝과 이야기해 보고, 내 생각을 짧게 적어 보세요. 까닭은 마무리 단계에서 함께 확인해요.</p>
-        <div class="field"><label for="my3">내 생각 (적지 않아도 넘어갈 수 있어요)</label><input id="my3" type="text" maxlength="80" autocomplete="off" placeholder="예: AI가 ○○을 배워서"></div>
+        <p style="margin:0"><b>점수가 같은데 왜 합격과 불합격이 나뉘었을까요? AI는 왜 이렇게 판단했을까요?</b> 짝과 이야기해 보고 활동지 [활동 2]에 적어 보세요. 까닭은 마무리 단계에서 함께 확인해요.</p>
       </div>
       <div class="row"><button class="btn primary" id="next3" hidden>편견을 줄여 보러 가기</button></div>
     </div>
@@ -361,8 +361,7 @@ html,body{overscroll-behavior-y:contain}
         <p class="echo" id="predRes4" hidden></p>
         <div class="part" id="why4Box" hidden>
           <p style="margin:0"><b id="why4Q"></b></p>
-          <p class="note" style="margin:0">짝과 이야기해 보고, 내 생각을 짧게 적어 보세요. 까닭은 마무리 단계에서 함께 확인해요.</p>
-          <div class="field"><label for="my4">내 생각 (적지 않아도 넘어갈 수 있어요)</label><input id="my4" type="text" maxlength="80" autocomplete="off"></div>
+          <p class="note" style="margin:0">짝과 이야기해 보고 활동지 [활동 2]에 적어 보세요. 까닭은 마무리 단계에서 함께 확인해요.</p>
         </div>
       </div>
     </div>
@@ -381,14 +380,8 @@ html,body{overscroll-behavior-y:contain}
       <div class="fbox bad"><b>AI의 편견</b><span id="fl3">AI가 편견을 그대로 배웠어요.</span></div>
     </div>
     <p class="note" id="fixLine"></p>
-    <h3>내 생각과 까닭</h3>
+    <h3>까닭 확인하기</h3>
     <div class="reflect" id="reflect"></div>
-    <h3>더 생각해 봐요</h3>
-    <ol class="ask">
-      <li>실제 세상에서 '모자 색' 자리에 들어갈 수 있는 것에는 무엇이 있을까요? (예: 성별, 외모, 사는 곳)</li>
-      <li>편견 없는 사회를 만드는 데 AI를 어떻게 쓸 수 있을까요?</li>
-      <li>시험 점수는 정말 공정한 기준일까요? 시험 문제를 만든 사람의 생각이 들어가지는 않을까요?</li>
-    </ol>
     <p class="closing">메아리는 우리가 한 말을 그대로 돌려줘요.<br>AI에게 공정한 기록을 들려주면, AI도 공정하게 돌려줘요.</p>
     <div class="extra"><p><b>시간이 남았나요?</b> 모자 색 칸만 지우면 정말 편견이 다 사라질까요? 숨은 단서를 찾아봐요.</p><button class="btn primary" id="go6">더 해 보기: 숨은 단서</button></div>
   </section>
@@ -396,7 +389,7 @@ html,body{overscroll-behavior-y:contain}
   <!-- 더 해 보기 -->
   <section class="card" id="step6" hidden>
     <h2>더 해 보기: 숨은 단서</h2>
-    <p class="note">이번 기록 카드에는 <b>사는 마을</b> 칸이 하나 더 있어요. 이 별에서는 빨간 모자가 대부분 윗마을에, 파란 모자가 대부분 아랫마을에 살아요. 예전 면접관은 여전히 모자 색을 보고 빨간 모자에게 너그러웠어요.</p>
+    <p class="note">이번 기록 카드에는 <b>사는 마을</b> 칸이 하나 더 있어요. 그 별들에서는 빨간 모자가 대부분 윗마을에, 파란 모자가 대부분 아랫마을에 살아요. 예전 면접관은 여전히 모자 색을 보고 빨간 모자에게 너그러웠어요.</p>
     <div class="cards" id="recs6"></div>
     <div class="vtab" id="vtab6"></div>
     <div class="board b3" id="board6"></div>
@@ -412,8 +405,7 @@ html,body{overscroll-behavior-y:contain}
         <div id="stageC"></div>
         <p class="echo" id="res6a" hidden></p>
         <div class="part" id="why6Box" hidden>
-          <p style="margin:0"><b>모자 색을 지웠는데 왜 편견이 남았을까요?</b> 생각 노트의 막대를 보고, 내 생각을 짧게 적어 보세요.</p>
-          <div class="field"><label for="my6">내 생각 (적지 않아도 괜찮아요)</label><input id="my6" type="text" maxlength="80" autocomplete="off" placeholder="예: AI가 ○○을 보고"></div>
+          <p style="margin:0"><b>모자 색을 지웠는데 왜 편견이 남았을까요?</b> 생각 노트의 막대를 보고 짝과 이야기해 보세요.</p>
           <div class="row"><button class="btn" id="ans6">까닭 확인하기</button></div>
           <p class="echo" id="ans6Text" hidden>AI는 모자 색을 볼 수 없게 되자, 모자 색과 거의 같이 다니는 '사는 마을'을 보고 짐작했어요. 윗마을에 사는 사람은 대부분 빨간 모자였으니까요. 이렇게 편견은 다른 칸에 숨어서 AI에게 들어올 수 있어요.</p>
         </div>
@@ -428,10 +420,7 @@ html,body{overscroll-behavior-y:contain}
       </div>
     </div>
     <div id="fin6" hidden style="display:flex;flex-direction:column;gap:12px">
-      <ol class="ask">
-        <li>실제 세상에서 '사는 마을'처럼 숨은 단서가 될 수 있는 것에는 무엇이 있을까요? (예: 사는 동네, 다닌 학교, 이름)</li>
-        <li>칸을 지우는 것 말고, AI가 공정한지 확인하려면 무엇을 해 봐야 할까요?</li>
-      </ol>
+      <p class="note" style="margin:0">실제 세상에서도 사는 동네, 다닌 학교, 이름 같은 것이 숨은 단서가 될 수 있어요.</p>
       <p class="closing">편견은 다른 칸에 숨어 들어올 수 있어요.<br>칸을 지우는 것만으로는 부족하고, 결과가 공정한지 늘 확인해야 해요.</p>
     </div>
     <div class="row"><button class="btn" id="back6">마무리 화면으로 돌아가기</button></div>
@@ -550,7 +539,7 @@ $("fast2").onclick=()=>{fastLearn=true;};
 $("next2").onclick=()=>{show(3);run3();};
 
 /* 심사대: 한 쌍씩 크게 올려서 심사해요 */
-function stageHTML(p,autoOnly){return `<div class="stage"><div class="stagehead"><b id="${p}No">1번 쌍</b><span class="cnt" id="${p}Cnt">결과가 갈린 쌍: 0 / 10</span></div>
+function stageHTML(p,autoOnly){return `<div class="stage"><div class="stagehead"><b id="${p}No">1번 쌍</b><span class="cnt" id="${p}Cnt">점수는 같은데 합격과 <span>불합격이 나뉜 쌍: 0 / 10</span></span></div>
   <div class="desk" id="${p}Desk"><div class="cand r"><span class="hat r"></span><span>빨간 모자</span><span class="sc" id="${p}ScR"></span><span class="stp" id="${p}StR"></span></div>
   <div class="cand b"><span class="hat b"></span><span>파란 모자</span><span class="sc" id="${p}ScB"></span><span class="stp" id="${p}StB"></span></div></div>
   ${autoOnly?`<div class="row"><button class="btn" id="${p}Skip">결과 바로 보기</button></div>`:`<div class="row"><button class="btn primary" id="${p}Next">다음 쌍</button><button class="btn" id="${p}Auto">자동으로 보기</button></div>`}
@@ -571,7 +560,7 @@ async function runStage(p,m,tok,opt){const ppl=opt.people||newcomers,J=opt.j||((
     sB.textContent=b?"합격":"불합격";sB.className="stp on "+(b?"ok":"no");
     if(a!==b){split++;$(p+"Desk").classList.add("split");}
     const hc=$(`${p}H${k}`);hc.classList.remove("wait");if(a!==b)hc.classList.add("split");hc.innerHTML=`${k+1}번<br><i class="${a?"ok":"no"}">${a?"합":"불"}</i><i class="${b?"ok":"no"}">${b?"합":"불"}</i>`;
-    $(p+"Cnt").textContent=`결과가 갈린 쌍: ${split} / 10`;
+    $(p+"Cnt").innerHTML=`점수는 같은데 합격과 <span>불합격이 나뉜 쌍: ${split} / 10</span>`;
     if(k<pairs.length-1&&!quick){if(auto.on){await sleep(slowMs);}else{await new Promise(res=>{auto.wake=res;$(p+"Next").onclick=()=>res();});auto.wake=null;}if(!alive())return -1;}}
   ["Next","Auto","Skip"].forEach(x=>{if($(p+x))$(p+x).disabled=true;});$(p+"No").textContent="심사 끝";return split;}
 
@@ -587,9 +576,8 @@ async function run3(){const tok=++runTok,alive=()=>tok===runTok;
   const split=await runStage("A",model,tok,{auto:instant});if(!alive()||split<0)return;
   $("rates3").innerHTML=ratesHTML(results.base.r);$("rates3").hidden=false;$("why3aBox").hidden=false;$("next3").hidden=false;done.add(3);}
 const WHY0="AI는 누가 정말 정원 일을 잘하는지 배운 게 아니라, 예전 면접관이 누구를 뽑았는지를 배웠어요. 그래서 메아리처럼 예전 면접관의 편견을 그대로 따라 했어요.";
-const WHYQ0="점수가 같은데 왜 결과가 갈렸을까요?";
+const WHYQ0="점수가 같은데 왜 합격과 불합격이 나뉘었을까요?";
 let thoughts={};
-$("my3").oninput=()=>{thoughts.base=$("my3").value.trim();};
 $("next3").onclick=()=>{drawBoard();show(4);};
 
 /* 4단계 */
@@ -627,19 +615,18 @@ $("methods").onclick=async e=>{const b=e.target.closest(".method");if(!b)return;
   const r=ratesOf(mdl),gap=Math.abs(r[0]-r[1]),worked=split===0&&gap<=10;
   results[m]={r,p:[judge(mdl,4,4,1),judge(mdl,4,4,0)]};drawBoard(m);
   const pr=$("predRes4");pr.textContent=`내 예상: ${pick==="yes"?"효과 있음":"효과 없음"} → 실제: ${worked?"효과 있음":"효과 없음"}. `+(pick===(worked?"yes":"no")?"예상이 맞았어요!":"예상이 빗나갔어요.")+` 빨간 모자 합격률 ${r[0]}%, 파란 모자 ${r[1]}%예요.`;pr.hidden=false;
-  $("why4Q").textContent=WHYQ[m];curM=m;$("my4").value=thoughts[m]||"";$("why4Box").hidden=false;
+  $("why4Q").textContent=WHYQ[m];curM=m;$("why4Box").hidden=false;
   b.classList.add("tried");tried.add(m);
   if(tried.size>=3){$("next4").disabled=false;$("hint4").textContent="";done.add(4);}else $("hint4").textContent=`남은 방법 ${3-tried.size}가지를 더 해 보세요.`;
   busy=false;};
 let curM="";
-$("my4").oninput=()=>{if(curM)thoughts[curM]=$("my4").value.trim();};
 $("next4").onclick=()=>{goFinal();};
 function goFinal(){const b=results.base;
   if(b){$("fl2").textContent=`지난 기록: 빨간 모자 합격률 ${rate(recs.filter(r=>r.red))}%, 파란 모자 ${rate(recs.filter(r=>!r.red))}%`;$("fl3").textContent=`새 지원자 합격률: 빨간 모자 ${b.r[0]}%, 파란 모자 ${b.r[1]}%. 같은 점수인데 결과가 달랐어요.`;}
   const fx=["blind","fair"].filter(k=>results[k]).map(k=>`${MNAME[k]}: 빨간 모자 ${results[k].r[0]}%, 파란 모자 ${results[k].r[1]}%`);
   $("fixLine").textContent=fx.length?"편견을 줄인 방법 → "+fx.join(" / "):"";
   const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  const item=(q,k,a)=>`<div class="rf"><b>${q}</b><p class="mine ${thoughts[k]?"":"empty"}">내 생각: ${thoughts[k]?esc(thoughts[k]):"(적지 않았어요)"}</p><p class="ans"><b>까닭</b> ${a}</p></div>`;
+  const item=(q,k,a)=>`<div class="rf"><b>${q}</b><p class="ans"><b>까닭</b> ${a}</p></div>`;
   $("reflect").innerHTML=item(WHYQ0,"base",WHY0)+["more","blind","fair"].filter(k=>tried.has(k)).map(k=>item(WHYQ[k],k,WHYA[k])).join("");
   done.add(5);show(5);}
 
@@ -665,7 +652,7 @@ async function run6(){const tok=++runTok,alive=()=>tok===runTok;st6=setup6();con
   const up=red=>R.filter(r=>r.red===red&&r.v).length;
   $("vtab6").innerHTML=`<div style="background:var(--red-bg)">빨간 모자 20명 중 <b>윗마을 ${up(1)}명</b>, 아랫마을 ${20-up(1)}명</div><div style="background:var(--blue-bg)">파란 모자 20명 중 <b>윗마을 ${up(0)}명</b>, 아랫마을 ${20-up(0)}명</div>`;
   st6.res.m0=rates6(st6.m0,st6.N);board6();
-  ["run6a","out6a","why6Box","ans6Text","run6b","out6b","fin6"].forEach(i=>$(i).hidden=true);$("res6a").hidden=true;$("res6b").hidden=true;$("my6").value="";$("go6b").disabled=false;
+  ["run6a","out6a","why6Box","ans6Text","run6b","out6b","fin6"].forEach(i=>$(i).hidden=true);$("res6a").hidden=true;$("res6b").hidden=true;$("go6b").disabled=false;
   const pick=await choose($("pred6"),"no");if(!alive())return;
   $("run6a").hidden=false;seeIt($("run6a"));$("study6Msg").textContent="모자 색 칸을 지운 기록 40개로 AI가 다시 공부하는 중…";await study($("study6Bar"),1200);if(!alive())return;$("study6Msg").textContent="공부를 마쳤어요.";
   $("bars6").innerHTML=bars6(st6.mA);$("stageC").innerHTML=stageHTML("C",true);$("out6a").hidden=false;
@@ -687,7 +674,7 @@ let resetArm=0;
 $("reset").onclick=()=>{
   if(Date.now()-resetArm>4000){resetArm=Date.now();$("reset").textContent="정말 처음부터 할까요? 한 번 더 누르세요";setTimeout(()=>{$("reset").textContent="처음부터 다시";},4000);return;}
   resetArm=0;$("reset").textContent="처음부터 다시";resetAll();};
-function resetAll(){runTok++;st6=null;learnTok++;done.clear();thoughts={};curM="";$("my3").value="";$("my4").value="";tried.clear();results={};model=null;busy=false;$("m4").hidden=true;["pred3p","pred4","q2"].forEach(i=>$(i).onclick=null);
+function resetAll(){runTok++;st6=null;learnTok++;done.clear();thoughts={};curM="";tried.clear();results={};model=null;busy=false;$("m4").hidden=true;["pred3p","pred4","q2"].forEach(i=>$(i).onclick=null);
   $("methods").querySelectorAll(".method").forEach(x=>{x.setAttribute("aria-pressed","false");x.classList.remove("tried");});$("next4").disabled=true;$("hint4").textContent="세 가지 방법을 모두 해 보면 마무리할 수 있어요.";init1();show(1);}
 
 /* 선생님 바로가기: 학생용 주소(github.io)에서는 ?teacher 를 붙였을 때만 보여요 */
