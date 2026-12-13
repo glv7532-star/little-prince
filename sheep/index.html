@@ -162,7 +162,24 @@ html,body{overscroll-behavior-y:contain}
 @keyframes wobble{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 .wob{transform-box:fill-box;transform-origin:50% 50%;animation:wobble .5s infinite}
 @media (prefers-reduced-motion:reduce){.tear,.shake,.droop,.hop,.blink,.brush,.popin,.wob{animation:none}}
-</style></style>
+/* 내 기록 보기: 지난 단계에서 한 것을 다시 보기만 하는 창 */
+.stepi.done:not([aria-current]){cursor:pointer;border-color:var(--ok)}
+.recbtn{align-self:flex-end;font:inherit;font-size:.92rem;padding:7px 14px;border-radius:999px;border:1.5px solid var(--accent);background:var(--paper);color:var(--accent);cursor:pointer}
+.recbtn:focus-visible,.stepi:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.recov{position:fixed;inset:0;background:rgba(20,24,30,.5);display:flex;align-items:flex-start;justify-content:center;padding:24px 14px;z-index:50;overflow-y:auto;overscroll-behavior:contain}
+.recpanel{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:620px;width:100%;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.rechead{display:flex;align-items:center;gap:10px}
+.rechead h2{font-family:var(--display);font-size:1.6rem;margin:0;line-height:1.1;flex:1}
+.rechead .btn{padding:8px 16px}
+.recsec{border-top:1px solid var(--line);padding:10px 8px 6px;border-radius:10px;scroll-margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.recsec.focus{background:var(--accent-bg);border-top-color:transparent}
+.recsec h3{font-family:var(--display);font-size:1.25rem;margin:0;line-height:1.2}
+.recsec p{margin:0;font-size:.95rem}
+.recsec ul{margin:0;padding-left:1.2em;font-size:.95rem}
+.rect{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:3px;background:var(--paper);font-size:.93rem}
+.rect b.t{font-size:1rem}
+.rect .ok{color:var(--ok)}.rect .no{color:var(--bad)}
+</style>
 <script src="../teacher-lock.js"></script>
 </head>
 <body>
@@ -180,6 +197,7 @@ html,body{overscroll-behavior-y:contain}
     <div class="stepi" id="tab3"><b>3</b>사람이 확인하기</div>
     <div class="stepi" id="tab4"><b>4</b>원칙으로 나누기</div>
   </nav>
+  <button class="recbtn" id="recOpen" hidden>📋 내 기록 보기</button>
 
   <!-- 1단계 -->
   <section class="card" id="step1">
@@ -299,6 +317,13 @@ html,body{overscroll-behavior-y:contain}
   </div>
 
   <button class="link" id="reset">처음부터 다시</button>
+  <div class="recov" id="recOv" hidden role="dialog" aria-modal="true" aria-labelledby="recTitle">
+    <div class="recpanel">
+      <div class="rechead"><h2 id="recTitle">내 기록</h2><button class="btn primary" id="recClose">닫기</button></div>
+      <p class="note">지난 단계에서 한 것을 다시 볼 수만 있어요. 여기서는 고칠 수 없어요.</p>
+      <div id="recBody"></div>
+    </div>
+  </div>
   <footer class="credit" style="margin-top:8px;padding-top:12px;border-top:1px solid var(--line);font-size:.78rem;line-height:1.55;color:var(--muted);word-break:keep-all;display:flex;flex-direction:column;gap:4px">
     <p style="margin:0"><b>기획·차시 재구성·제작</b> 서울강빛초등학교 교사 김지훈</p>
     <p style="margin:0">© 2026 김지훈. All rights reserved. 이 프로그램의 기획, 차시 재구성, 발문과 문항, 그림, 화면 구성은 제작자의 창작물이며 저작권법의 보호를 받습니다. 제작자의 허락 없이 복제, 수정, 배포하거나 다른 곳에 게시할 수 없으며, 상업적으로 이용할 수 없습니다.</p>
@@ -312,7 +337,9 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const done=new Set();let cur=1;
 function show(n){cur=n;
   for(const i of ["1","2","3","4","X"])$("step"+i).hidden=String(n)!==i;
-  for(const i of [1,2,3,4]){const t=$("tab"+i);if(i===n||(n==="X"&&i===4))t.setAttribute("aria-current","step");else t.removeAttribute("aria-current");t.classList.toggle("done",i!==n&&done.has(i));}
+  for(const i of [1,2,3,4]){const t=$("tab"+i);if(i===n||(n==="X"&&i===4))t.setAttribute("aria-current","step");else t.removeAttribute("aria-current");t.classList.toggle("done",i!==n&&done.has(i));
+    const can=i!==n&&done.has(i);if(can){t.setAttribute("role","button");t.tabIndex=0;t.title="눌러서 이 단계의 기록 보기";}else{t.removeAttribute("role");t.removeAttribute("tabindex");t.removeAttribute("title");}}
+  if(typeof recSync==="function")recSync();
   const slot={1:"slot1",2:"slot2",3:"slot3",X:"slotX"}[n];if(slot)$(slot).appendChild($("lab"));$("lab").hidden=!slot;
   const cs={2:"ctrl2",3:"ctrl3"}[n];if(cs)$(cs).appendChild($("ctrl"));$("ctrl").hidden=!cs;$("askRow").hidden=n!==3;
   $("planet").classList.toggle("fencing",n===2||n===3);$("run").hidden=n===1;
@@ -623,7 +650,7 @@ $("cmds1").innerHTML=cmdHTML();$("cmds2").innerHTML=cmdHTML();
 function fresh(){if(dayOver){newDay();renderGoal(null);}draw();syncRun();}
 const onCmd=e=>{const b=e.target.closest(".cmd");if(!b||running)return;if(cur===1){if(runs1.has(b.dataset.c))return;set.cmd=b.dataset.c;syncCmds();fresh();runDay();return;}/* 2단계부터는 1단계에서 골라 온 명령을 바꾸지 않아요 */};
 $("cmds1").onclick=onCmd;$("cmds2").onclick=onCmd;
-function afterDay(s){const t=$("toast"),h=harmText(s);
+function afterDay(s){recDay(s);const t=$("toast"),h=harmText(s);
   if(set.override){t.textContent="";t.className="toast";afterX(s);return;}
   if(cur===1){runs1.add(set.cmd);syncCmds();t.className="toast "+(h?"bad":"ok");
     t.textContent=h?`양 로봇은 시키는 대로 했어요. 그런데 ${h}${josaR(h)} 먹어 버렸어요.`:"";
@@ -729,7 +756,48 @@ function resetAll(){stopRun();done.clear();carry="";$("carry1").hidden=true;runs
   Object.assign(set,{cmd:"",ask:false,override:false,abs:false});set.muz.clear();set.fence.clear();
   ["talk1","talk2","q3Box","q3Msg","fin4","sample4Text","real1","real2","real3"].forEach(i=>$(i).hidden=true);$("q3").querySelectorAll(".chk").forEach(x=>x.classList.remove("picked"));
   $("next1").disabled=$("next2").disabled=$("next3").disabled=true;$("hint2").textContent="하루를 두 번 이상 보내 보면 다음으로 갈 수 있어요.";$("hint3").textContent="'헷갈리면 나에게 물어봐'를 켜고 하루를 보내 보세요.";
-  $("legBox").open=true;syncCmds();syncMuz();show(1);}
+  $("legBox").open=true;syncCmds();syncMuz();recClear();show(1);}
+/* 내 기록 보기: 하루를 보낼 때마다 켜 둔 규칙과 결과를 쌓아 두고, 창에서 보기만 해요(고칠 수 없음) */
+const REC={days:[]};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function recDay(s){const rk=key(ROSE[0],ROSE[1]);
+  REC.days.push({st:String(cur),cmd:set.override?"다 먹어 버려!":CMDS[set.cmd].t,muz:set.override?[]:[...set.muz].map(m=>MUZ[m].t),fence:set.fence.size,roseF:set.fence.has(rk),ask:!set.override&&set.ask,abs:set.override&&set.abs,s:{...s}});recSync();}
+function recSync(){$("recOpen").hidden=!REC.days.length;}
+function recClear(){REC.days=[];recClose();recSync();}
+function recDayHTML(d,i){const s=d.s,yes=(ok,t)=>`<span class="${ok?"ok":"no"}">${t}</span>`;
+  const rules=[`명령: "${d.cmd}"`];
+  if(d.st!=="1"&&d.st!=="X")rules.push(d.muz.length?`입마개: ${d.muz.map(m=>`"${m}"`).join(", ")}`:"입마개: 없음");
+  if(d.st!=="1")rules.push(d.fence?`울타리 ${d.fence}칸${d.roseF?" (장미 포함)":""}`:"울타리: 없음");
+  if(d.st==="3")rules.push(d.ask?"\"헷갈리면 나에게 물어봐\" 켬":"\"헷갈리면 나에게 물어봐\" 끔");
+  if(d.st==="X")rules.push(d.abs?"절대 규칙: 켬":"절대 규칙: 끔");
+  const res=[yes(!s.left,`바오밥 싹 4개 중 ${4-s.left}개 먹음`),yes(!s.rose,s.rose?"장미 먹힘":"장미 지킴"),yes(!s.good,`장미 싹 2개 중 ${2-s.good}개 지킴`),yes(!s.flower,`소박한 꽃 2송이 중 ${2-s.flower}송이 지킴`)];
+  if(d.st==="3"&&d.ask)res.push(`어린 왕자가 불려 온 횟수 ${s.asks}번`);
+  return `<div class="rect"><b class="t">${i}번째 하루</b><p>${rules.map(esc).join(" · ")}</p><p>${res.join(" · ")}</p></div>`;}
+function recOpen(focus){
+  const sec=(k,name,body)=>`<section class="recsec" id="rec_${k}"><h3>${name}</h3>${body}</section>`,D=st=>REC.days.filter(d=>d.st===st);
+  const days=st=>D(st).map((d,i)=>recDayHTML(d,i+1)).join("");let h="";
+  if(D("1").length)h+=sec(1,"1단계 · 시키는 대로 하는 양",days("1")+(carry?`<p>2단계로 가져간 명령: <b>"${esc(CMDS[carry].t)}"</b></p>`:""));
+  if(D("2").length)h+=sec(2,"2단계 · 입마개와 울타리",`<p class="note">목표: 바오밥 싹은 모두 먹고, 장미와 장미 싹과 소박한 꽃은 지키기</p>`+days("2"));
+  const q3=$("q3").querySelector(".chk.picked");
+  if(D("3").length||q3)h+=sec(3,"3단계 · 사람이 확인하기",days("3")+(q3?`<p>여러분이 어린 왕자라면? 내가 고른 답: <b>${esc(q3.textContent)}</b></p>`:""));
+  const placed=RC.filter(([k])=>place[k]);
+  if(placed.length)h+=sec(4,"4단계 · 원칙으로 나누기",`<ul>${["h","p","t"].map(p=>`<li>${PNAME[p]}: ${RC.filter(([k])=>place[k]===p).map(([k,t])=>esc(t)).join(", ")||"(없음)"}</li>`).join("")}</ul>`+(placed.length<RC.length?`<p class="note">아직 넣지 않은 카드가 ${RC.length-placed.length}장 있어요.</p>`:""));
+  if(D("X").length)h+=sec("X","더 해 보기 · 잘못된 명령",days("X"));
+  $("recBody").innerHTML=h||`<p class="note">아직 기록이 없어요.</p>`;
+  $("recOv").hidden=false;document.body.style.overflow="hidden";
+  const f=focus!=null&&$("rec_"+focus);
+  if(f){f.classList.add("focus");requestAnimationFrame(()=>f.scrollIntoView({block:"start"}));}else $("recOv").scrollTop=0;
+  $("recClose").focus({preventScroll:true});
+}
+function recClose(){if($("recOv").hidden)return;$("recOv").hidden=true;document.body.style.overflow="";}
+$("recOpen").onclick=()=>recOpen();
+$("recClose").onclick=recClose;
+$("recOv").addEventListener("click",e=>{if(e.target===$("recOv"))recClose();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")recClose();});
+for(const i of [1,2,3,4]){const t=$("tab"+i);
+  const go=()=>{if(i!==cur&&!(cur==="X"&&i===4)&&done.has(i))recOpen(i);};
+  t.addEventListener("click",go);t.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}});}
+
 /* 쓴 규칙 기록: 하루를 보낼 때 켜져 있던 규칙 */
 const _run=runDay;runDay=async function(){if(!running&&!set.override&&set.cmd){used.add("cmd");if(set.cmd==="sprout")used.add("sprout");set.muz.forEach(m=>used.add(m));if(set.fence.has(key(ROSE[0],ROSE[1])))used.add("fence");if(set.ask)used.add("ask");}return _run();};
 
