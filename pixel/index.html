@@ -119,6 +119,23 @@ h1{font-family:var(--display);font-weight:700;font-size:2.1rem;line-height:1.1;m
 .card h3{font-family:var(--display);font-size:1.3rem;margin:4px 0 0;line-height:1.2}
 .link{background:none;border:none;color:var(--muted);text-decoration:underline;font:inherit;font-size:.88rem;cursor:pointer;padding:0;align-self:flex-start}
 html,body{overscroll-behavior-y:contain}
+/* 내 기록 보기: 지난 단계에서 한 것을 다시 보기만 하는 창 */
+.stepi.done:not([aria-current]){cursor:pointer;border-color:var(--ok)}
+.recbtn{align-self:flex-end;font:inherit;font-size:.92rem;padding:7px 14px;border-radius:999px;border:1.5px solid var(--accent);background:var(--paper);color:var(--accent);cursor:pointer}
+.recbtn:focus-visible,.stepi:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.recov{position:fixed;inset:0;background:rgba(20,24,30,.5);display:flex;align-items:flex-start;justify-content:center;padding:24px 14px;z-index:50;overflow-y:auto;overscroll-behavior:contain}
+.recpanel{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:620px;width:100%;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.rechead{display:flex;align-items:center;gap:10px}
+.rechead h2{font-family:var(--display);font-size:1.6rem;margin:0;line-height:1.1;flex:1}
+.rechead .btn{padding:8px 16px}
+.recsec{border-top:1px solid var(--line);padding:10px 8px 4px;border-radius:10px;scroll-margin-top:12px}
+.recsec.focus{background:var(--accent-bg);border-top-color:transparent}
+.recsec h3{font-family:var(--display);font-size:1.25rem;margin:0 0 4px;line-height:1.2}
+.recsec ul{margin:0;padding-left:1.2em;font-size:.95rem}
+.recsec p{margin:0;font-size:.95rem}
+.recthumbs{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.recthumbs figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.82rem;color:var(--muted);text-align:center}
+.recthumbs canvas{width:92px;height:92px;border-radius:6px;border:1px solid var(--line);image-rendering:pixelated}
 </style>
 <script src="../teacher-lock.js"></script>
 </head>
@@ -137,6 +154,7 @@ html,body{overscroll-behavior-y:contain}
     <div class="stepi" id="tab3"><b>3</b>칸 수 비교</div>
     <div class="stepi" id="tab4"><b>4</b>짝에게 보내기 (선택)</div>
   </nav>
+  <button class="recbtn" id="recOpen" hidden>📋 내 기록 보기</button>
 
   <!-- 1단계 -->
   <section class="card" id="step1">
@@ -275,6 +293,13 @@ html,body{overscroll-behavior-y:contain}
   </section>
 
   <button class="link" id="reset">처음부터 다시</button>
+  <div class="recov" id="recOv" hidden role="dialog" aria-modal="true" aria-labelledby="recTitle">
+    <div class="recpanel">
+      <div class="rechead"><h2 id="recTitle">내 기록</h2><button class="btn primary" id="recClose">닫기</button></div>
+      <p class="note">지난 단계에서 한 것을 다시 볼 수만 있어요. 여기서는 고칠 수 없어요.</p>
+      <div id="recBody"></div>
+    </div>
+  </div>
   <footer class="credit" style="margin-top:8px;padding-top:12px;border-top:1px solid var(--line);font-size:.78rem;line-height:1.55;color:var(--muted);word-break:keep-all;display:flex;flex-direction:column;gap:4px">
     <p style="margin:0"><b>기획·차시 재구성·제작</b> 서울강빛초등학교 교사 김지훈</p>
     <p style="margin:0">© 2026 김지훈. All rights reserved. 이 프로그램의 기획, 차시 재구성, 발문과 문항, 그림, 화면 구성은 제작자의 창작물이며 저작권법의 보호를 받습니다. 제작자의 허락 없이 복제, 수정, 배포하거나 다른 곳에 게시할 수 없으며, 상업적으로 이용할 수 없습니다.</p>
@@ -293,9 +318,12 @@ const NAMES=Object.keys(SHAPES);
 const josa=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c%28?"이었어요":"였어요";};
 const COLORS=[["0","지우개","var(--cell)"],["1","노랑","var(--c1)"],["2","갈색","var(--c2)"],["3","초록","var(--c3)"],["4","빨강","var(--c4)"]];
 const done=new Set();
-function show(n){
+let curStep=1;
+function show(n){curStep=n;
   for(const i of [1,2,3,4,5,6])$("step"+i).hidden=i!==n;
-  for(const i of [1,2,3,4]){const t=$("tab"+i);if(i===n)t.setAttribute("aria-current","step");else t.removeAttribute("aria-current");t.classList.toggle("done",i!==n&&done.has(i));}
+  for(const i of [1,2,3,4]){const t=$("tab"+i);if(i===n)t.setAttribute("aria-current","step");else t.removeAttribute("aria-current");t.classList.toggle("done",i!==n&&done.has(i));
+    const can=i!==n&&done.has(i);if(can){t.setAttribute("role","button");t.tabIndex=0;t.title="눌러서 이 단계의 기록 보기";}else{t.removeAttribute("role");t.removeAttribute("tabindex");t.removeAttribute("title");}}
+  recSync();
   window.scrollTo({top:0,behavior:"smooth"});
 }
 /* 칸 그리드: 누르거나 끌어서 칠하기 */
@@ -342,7 +370,7 @@ $("check1").onclick=()=>{
   const wrong=[];for(let i=0;i<64;i++)if(s1[i]!==answer[i])wrong.push(i);
   [...$("g1").children].forEach((c,i)=>c.classList.toggle("wrong",wrong.includes(i)));
   const t=$("toast1");
-  if(!wrong.length){t.className="toast ok";t.textContent=`정답! 숨은 그림은 '${ansName}'${josa(ansName)}. 숫자 64개만으로 그림이 전해졌어요.`;$("next1Row").hidden=false;$("check1").disabled=true;done.add(1);}
+  if(!wrong.length){t.className="toast ok";t.textContent=`정답! 숨은 그림은 '${ansName}'${josa(ansName)}. 숫자 64개만으로 그림이 전해졌어요.`;$("next1Row").hidden=false;$("check1").disabled=true;done.add(1);recAdd(1,`'${ansName}': 숫자 64개만 보고 칠해서 맞혔어요.`);}
   else{t.className="toast bad";t.textContent=`빨간 테두리 칸 ${wrong.length}개를 숫자와 다시 비교해 보세요.`;}
 };
 $("again1").onclick=()=>{if(!animating&&p1<MAX1)newShape();};
@@ -361,7 +389,7 @@ $("done2").onclick=()=>{
   const filled=s2.filter(v=>v).length,title=$("title2").value.trim();
   if(filled<10){$("err2").textContent="칸을 10개 이상 칠해야 다음으로 갈 수 있어요.";return;}
   if(!title){$("err2").textContent="그림의 제목을 적어 주세요.";$("title2").focus();return;}
-  done.add(2);
+  done.add(2);REC[2]={topic,title,filled,cells:s2.slice()};recSync();
   const s8=shrink(s2,16),s4=shrink(s8,8);
   drawCanvas($("cv16"),s2,16);drawCanvas($("cv8"),s8,8);drawCanvas($("cv4"),s4,4);
   if(!gName)newGuess();
@@ -410,7 +438,7 @@ $("gChoices").onclick=e=>{const b=e.target.closest(".btn");if(!b||gOver||b.disab
     $("gChoices").querySelectorAll(".btn").forEach(x=>x.disabled=true);$("gMore").disabled=true;
     $("gStrip").innerHTML=LV.map((k,i)=>`<figure class="${i===gLv?"hit":""}"><canvas width="120" height="120"></canvas><figcaption>${k}×${k}<br>숫자 ${k*k}개<i class="vol" style="width:${Math.max(3,k*k/1024*100)}%"></i></figcaption></figure>`).join("")+`<p class="note" style="grid-column:1/-1;margin-top:4px">칸이 가로세로 두 배로 늘 때마다 숫자는 네 배로 늘어나요. 숫자가 많을수록 저장할 공간(용량)이 더 필요해요.</p>`;
     const src=srcCanvas(gName);$("gStrip").querySelectorAll("canvas").forEach((cv,i)=>pixelate(cv,src,LV[i]));$("gDone").hidden=false;
-    $("gRecs").insertAdjacentHTML("beforeend",`<li>${gName}: ${n}×${n} 칸 (숫자 ${n*n}개)에서 맞힘, 틀린 횟수 ${gWrong}번</li>`);$("gRecBox").hidden=false;}
+    $("gRecs").insertAdjacentHTML("beforeend",`<li>${gName}: ${n}×${n} 칸 (숫자 ${n*n}개)에서 맞힘, 틀린 횟수 ${gWrong}번</li>`);recAdd(3,`${gName}: ${n}×${n} 칸 (숫자 ${n*n}개)에서 맞힘, 틀린 횟수 ${gWrong}번`);$("gRecBox").hidden=false;}
   else{gWrong++;b.disabled=true;b.classList.add("no");$("gToast").className="toast bad";
     if(gLv<LV.length-1){gLv++;gDraw();$("gToast").textContent=`아니에요. 칸이 ${LV[gLv]}×${LV[gLv]}로 늘어났어요. 이번엔 모양을 더 잘 보고 골라요.`;}
     else $("gToast").textContent="아니에요. 남은 것 중에서 다시 골라 보세요.";}
@@ -418,11 +446,11 @@ $("gChoices").onclick=e=>{const b=e.target.closest(".btn");if(!b||gOver||b.disab
 $("gAgain").onclick=newGuess;
 
 /* 4단계 */
-let s4=new Array(64).fill(0),col4=1,role="",hidden4=false,t4=0;
+let s4=new Array(64).fill(0),col4=1,role="",hidden4=false,t4=0,recR4=-1;
 palette($("pal4"),()=>col4,v=>{col4=v;});
 makeGrid($("g4"),8,s4,()=>col4,()=>{render($("g4"),s4);$("code4").innerHTML=codeHTML(s4,8,true);},()=>!hidden4&&!animating);
 function setRole(r){
-  role=r;hidden4=false;s4.fill(0);render($("g4"),s4);$("g4").classList.remove("hide");$("code4").innerHTML=codeHTML(s4,8,true);
+  recR4=-1;role=r;hidden4=false;s4.fill(0);render($("g4"),s4);$("g4").classList.remove("hide");$("code4").innerHTML=codeHTML(s4,8,true);
   $("roleS").setAttribute("aria-pressed",r==="S"?"true":"false");$("roleR").setAttribute("aria-pressed",r==="R"?"true":"false");
   $("area4").hidden=false;$("fin4Row").hidden=false;$("skip4").hidden=true;$("pal4").hidden=false;$("toast4").textContent="";$("cap4").hidden=true;
   if(r==="S"){
@@ -435,6 +463,7 @@ function setRole(r){
         hidden4=true;t4=Date.now();$("cap4").hidden=true;$("g4").classList.add("hide");$("pal4").hidden=true;$("hide4").textContent="그림 보기";$("toast4").className="toast";$("toast4").textContent="이제 짝에게 숫자를 보여 주거나 불러 주세요. 짝이 다 칠하면 '그림 보기'를 눌러 서로 비교해요.";}
       else{if(animating)return;$("hide4").disabled=true;$("toast4").className="toast";$("toast4").textContent="숫자를 한 칸씩 읽어서 그림을 되살리는 중…";const g=$("g4");[...g.children].forEach(c=>c.className="");g.classList.remove("hide");await readAnim(g,$("code4"),s4,8);hidden4=false;$("hide4").disabled=false;$("hide4").textContent="숫자만 보이기";$("pal4").hidden=false;$("toast4").className="toast ok";$("toast4").textContent="짝의 그림과 똑같나요? 숫자만으로 그림이 그대로 복제되었어요. 역할을 바꿔 한 번 더 해 보세요.";done.add(4);
         const sec=Math.max(1,Math.round((Date.now()-t4)/1000)),big=sec*16,fmt=x=>x>=60?`${Math.floor(x/60)}분`+(x%60?` ${x%60}초`:""):`${x}초`;
+        recAdd(4,`보내는 사람: 숫자 64개를 보내는 데 ${fmt(sec)} 걸렸어요. 32×32 그림(숫자 1024개)이라면 약 ${fmt(big)} 걸려요.`);
         $("cap4").innerHTML=`숫자 64개를 보내는 데 <b>${fmt(sec)}</b> 걸렸어요.<br>같은 방법으로 32×32 그림(숫자 1024개)을 보낸다면 약 <b>${fmt(big)}</b> 정도 걸려요!<br>칸이 많을수록 숫자가 많아져서, 저장할 공간(용량)도 커지고 보내는 시간도 오래 걸려요. 그래서 사진이나 영상은 글자보다 용량이 훨씬 커요.`;$("cap4").hidden=false;}
     };
   }else{
@@ -442,7 +471,7 @@ function setRole(r){
     $("code4Label").textContent="내가 칠한 숫자";
     $("row4").innerHTML=`<button class="btn" id="clr4">모두 지우기</button><button class="btn primary" id="fin4">다 칠했어요</button>`;
     $("clr4").onclick=()=>{s4.fill(0);render($("g4"),s4);$("code4").innerHTML=codeHTML(s4,8,true);};
-    $("fin4").onclick=()=>{$("toast4").className="toast ok";$("toast4").textContent="이제 짝에게 '그림 보기'를 눌러 달라고 해요. 두 태블릿을 나란히 놓고 비교해 보세요.";done.add(4);};
+    $("fin4").onclick=()=>{const k=s4.filter(v=>v).length,txt=`받는 사람: 짝이 보여 준 숫자만 보고 그림을 칠했어요 (칠한 칸 ${k}개).`;if(recR4<0){REC[4].push(txt);recR4=REC[4].length-1;}else REC[4][recR4]=txt;recSync();$("toast4").className="toast ok";$("toast4").textContent="이제 짝에게 '그림 보기'를 눌러 달라고 해요. 두 태블릿을 나란히 놓고 비교해 보세요.";done.add(4);};
   }
 }
 $("roleS").onclick=()=>setRole("S");$("roleR").onclick=()=>setRole("R");
@@ -462,13 +491,49 @@ $("checkW").onclick=()=>{
   const t=$("toastW");
   if(extra.length||miss.length){t.className="toast bad";
     t.textContent=(extra.length?`0인데 칠한 칸이 ${extra.length}개 있어요(빨간 테두리). `:"")+(miss.length?(miss.length<=5?`빠진 칸 ${miss.length}개도 빨간 테두리로 표시했어요.`:`아직 칠하지 않은 1이 ${miss.length}개 남았어요. 숫자를 한 줄씩 다시 비교해 보세요.`):"");return;}
-  const w=WORDS[wIdx][0];$("checkW").disabled=true;t.className="toast ok";t.textContent=`'${w}'가 나타났어요! ${w}는 ${WMEAN[w]}이에요.`;
+  const w=WORDS[wIdx][0];$("checkW").disabled=true;t.className="toast ok";t.textContent=`'${w}'가 나타났어요! ${w}는 ${WMEAN[w]}이에요.`;recAdd("w",`${w}: ${WMEAN[w]}`);
   if(wIdx===0)$("nextWRow").hidden=false;
   else{wDone=true;$("capW").innerHTML=`<b>복제</b>와 <b>공유</b>, 오늘 배운 두 낱말이에요.<br>숫자만 있으면 그림을 한 칸도 틀리지 않고 똑같이 되살릴 수 있어요. 그것이 <b>복제</b>예요.<br>숫자만 보내면 멀리 있는 친구와도 같은 그림을 함께 나눌 수 있어요. 그것이 <b>공유</b>예요.<br>그래서 디지털 데이터는 복제와 공유가 쉬워요.`;$("capW").hidden=false;$("finWRow").hidden=false;}
 };
 $("nextW").onclick=()=>setWord(1);
 function goWord(from4){wFrom4=!!from4;if(wDone){goFinal(wFrom4);return;}if(!wAns)setWord(0);show(6);}
 $("finW").onclick=()=>goFinal(wFrom4);
+
+/* 내 기록 보기: 단계를 마칠 때마다 한 일을 글로 쌓아 두고, 창에서 보기만 해요(고칠 수 없음) */
+const REC={1:[],2:null,3:[],4:[],w:[]};
+const REC_NAME={1:"1단계 · 숫자로 그림 받기",2:"2단계 · 내 그림 그리기",3:"3단계 · 칸 수 비교",4:"4단계 · 짝에게 보내기",w:"마지막 숨은 낱말"};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function recAdd(k,txt){if(!REC[k].includes(txt))REC[k].push(txt);recSync();}
+function recHas(){return REC[1].length||REC[2]||REC[3].length||REC[4].length||REC.w.length;}
+function recSync(){$("recOpen").hidden=!recHas();}
+function recClear(){REC[1]=[];REC[2]=null;REC[3]=[];REC[4]=[];REC.w=[];recR4=-1;recClose();recSync();}
+function recThumb(cells,n,cap){return `<figure><canvas width="${n*6}" height="${n*6}" data-n="${n}" data-c="${cells.join("")}"></canvas>${cap}</figure>`;}
+function recOpen(focus){
+  const sec=(k,body)=>`<section class="recsec" id="rec_${k}"><h3>${REC_NAME[k]}</h3>${body}</section>`,li=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+  let h="";
+  if(REC[1].length)h+=sec(1,li(REC[1]));
+  if(REC[2]){const r=REC[2];h+=sec(2,`<p>주제: ${esc(r.topic)}<br>제목: ${esc(r.title)}<br>칠한 칸: ${r.filled}개 (그림 전체는 숫자 256개)</p>`);
+    const s8=shrink(r.cells,16),s4=shrink(s8,8);
+    h+=sec(3,(REC[3].length?`<p>숨은 그림을 알아본 기록</p>`+li(REC[3]):`<p>숨은 그림을 알아본 기록은 아직 없어요.</p>`)+
+      `<p style="margin-top:8px">내 그림을 칸을 줄여 보니</p><div class="recthumbs">${recThumb(r.cells,16,"16×16<br>숫자 256개")}${recThumb(s8,8,"8×8<br>숫자 64개")}${recThumb(s4,4,"4×4<br>숫자 16개")}</div>`+
+      `<p class="note" style="margin-top:6px">칸이 가로세로 두 배로 늘 때마다 숫자는 네 배로 늘어나요.</p>`);}
+  if(REC[4].length)h+=sec(4,li(REC[4]));
+  if(REC.w.length)h+=sec("w",li(REC.w));
+  $("recBody").innerHTML=h||`<p class="note">아직 기록이 없어요.</p>`;
+  $("recBody").querySelectorAll("canvas").forEach(cv=>drawCanvas(cv,cv.dataset.c.split("").map(Number),+cv.dataset.n));
+  $("recOv").hidden=false;document.body.style.overflow="hidden";
+  const f=focus!=null&&$("rec_"+focus);
+  if(f){f.classList.add("focus");requestAnimationFrame(()=>f.scrollIntoView({block:"start"}));}else $("recOv").scrollTop=0;
+  $("recClose").focus({preventScroll:true});
+}
+function recClose(){if($("recOv").hidden)return;$("recOv").hidden=true;document.body.style.overflow="";}
+$("recOpen").onclick=()=>recOpen();
+$("recClose").onclick=recClose;
+$("recOv").addEventListener("click",e=>{if(e.target===$("recOv"))recClose();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")recClose();});
+for(const i of [1,2,3,4]){const t=$("tab"+i);
+  const go=()=>{if(i!==curStep&&done.has(i))recOpen(i);};
+  t.addEventListener("click",go);t.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}});}
 
 /* 처음부터 */
 let resetArm=0;
@@ -481,6 +546,7 @@ function resetAll(){
   s2.fill(0);render($("g2"),s2);$("code2").innerHTML=codeHTML(s2,16,true);topic="";$("title2").value="";$("err2").textContent="";$("drawArea").hidden=true;$("topics").querySelectorAll(".topic").forEach(x=>x.setAttribute("aria-pressed","false"));
   $("toast5").textContent="";role="";$("area4").hidden=true;$("fin4Row").hidden=true;$("skip4").hidden=false;$("row2").textContent="칸을 칠하면 그 줄의 숫자가 여기에 나와요.";$("roleS").setAttribute("aria-pressed","false");$("roleR").setAttribute("aria-pressed","false");
   wDone=false;wAns=null;$("capW").hidden=true;$("finWRow").hidden=true;
+  recClear();
   newShape();show(1);
 }
 /* 선생님 바로가기: 학생용 주소(github.io)에서는 ?teacher 를 붙였을 때만 보여요 */
