@@ -100,6 +100,21 @@ td:first-child,th:first-child{white-space:nowrap}
 .closing{margin:0;padding:14px 16px;border-radius:12px;background:var(--accent-bg);font-family:var(--display);font-size:1.4rem;line-height:1.4;text-align:center;word-break:keep-all}
 .quote{margin:0;padding:12px 14px;border-left:4px solid var(--accent);background:var(--bg);border-radius:0;font-size:.98rem}
 html,body{overscroll-behavior-y:contain}
+/* 내 기록 보기: 지난 단계에서 한 것을 다시 보기만 하는 창 */
+.stepi.done:not([aria-current]){cursor:pointer;border-color:var(--ok)}
+.recbtn{align-self:flex-end;font:inherit;font-size:.92rem;padding:7px 14px;border-radius:999px;border:1.5px solid var(--accent);background:var(--paper);color:var(--accent);cursor:pointer}
+.recbtn:focus-visible,.stepi:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.recov{position:fixed;inset:0;background:rgba(20,24,30,.5);display:flex;align-items:flex-start;justify-content:center;padding:24px 14px;z-index:50;overflow-y:auto;overscroll-behavior:contain}
+.recpanel{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:620px;width:100%;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.rechead{display:flex;align-items:center;gap:10px}
+.rechead h2{font-family:var(--display);font-size:1.6rem;margin:0;line-height:1.1;flex:1}
+.rechead .btn{padding:8px 16px}
+.recsec{border-top:1px solid var(--line);padding:10px 8px 6px;border-radius:10px;scroll-margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.recsec.focus{background:var(--accent-bg);border-top-color:transparent}
+.recsec h3{font-family:var(--display);font-size:1.25rem;margin:0;line-height:1.2}
+.recsec p{margin:0;font-size:.95rem;word-break:keep-all}
+.recsec ul{margin:0;padding-left:1.2em;font-size:.95rem;word-break:keep-all}
+.recsec .ok{color:var(--ok)}.recsec .no{color:var(--bad)}
 </style>
 <script src="../teacher-lock.js"></script>
 </head>
@@ -118,6 +133,7 @@ html,body{overscroll-behavior-y:contain}
     <div class="stepi" id="tab3"><b>3</b>스스로 배우는 가로등</div>
     <div class="stepi" id="tab4"><b>4</b>마무리</div>
   </nav>
+  <button class="recbtn" id="recOpen" hidden>📋 내 기록 보기</button>
 
   <!-- 1단계 -->
   <section class="card" id="step1">
@@ -214,6 +230,13 @@ html,body{overscroll-behavior-y:contain}
   </section>
 
   <button class="link" id="reset">처음부터 다시</button>
+  <div class="recov" id="recOv" hidden role="dialog" aria-modal="true" aria-labelledby="recTitle">
+    <div class="recpanel">
+      <div class="rechead"><h2 id="recTitle">내 기록</h2><button class="btn primary" id="recClose">닫기</button></div>
+      <p class="note">지난 단계에서 한 것을 다시 볼 수만 있어요. 여기서는 고칠 수 없어요. 퍼센트는 '제때 켠 시간'이에요.</p>
+      <div id="recBody"></div>
+    </div>
+  </div>
   <footer class="credit" style="margin-top:8px;padding-top:12px;border-top:1px solid var(--line);font-size:.78rem;line-height:1.55;color:var(--muted);word-break:keep-all;display:flex;flex-direction:column;gap:4px">
     <p style="margin:0"><b>기획·차시 재구성·제작</b> 서울강빛초등학교 교사 김지훈</p>
     <p style="margin:0">© 2026 김지훈. All rights reserved. 이 프로그램의 기획, 차시 재구성, 발문과 문항, 그림, 화면 구성은 제작자의 창작물이며 저작권법의 보호를 받습니다. 제작자의 허락 없이 복제, 수정, 배포하거나 다른 곳에 게시할 수 없으며, 상업적으로 이용할 수 없습니다.</p>
@@ -228,9 +251,41 @@ const NEED=25;             /* 밝기가 25보다 어두우면 불이 필요해�
 /* 밝기: 해가 지평선 아래 조금 있을 때(어스름)도 희미하게 밝아요 */
 const lightAt=ph=>{const e=Math.sin(2*Math.PI*ph);if(e>=0)return 15+85*e;if(e>-0.2)return 15*(1+e/0.2);return 0;};
 const done=new Set();
+/* 내 기록 보기: 단계를 넘어가면 별이 새로 시작되므로, 설계와 점수를 쌓아 두고 창에서 보기만 해요(고칠 수 없음) */
+const REC={s1:[],s2:{},s3:{}};
+const recPct=i=>W&&W.tot>0?Math.round(W.ok[i]/W.tot*100)+"%":"-";
+const SNAME={light:"빛 센서 (밝기)",sound:"소리 센서 (소리 크기)",temp:"온도 센서 (따뜻한 정도)"},SWORD={light:"밝기가",sound:"소리가",temp:"온도가"};
+function recSync(){$("recOpen").hidden=!(REC.s1.length||REC.s2.before||REC.s2.after||REC.s3.before||REC.s3.final);}
+function recClear(){REC.s1=[];REC.s2={};REC.s3={};recClose();recSync();}
+function recOpen(focus){
+  const sec=(k,name,body)=>`<section class="recsec" id="rec_${k}"><h3>${name}</h3>${body}</section>`,A=REC.s2,B=REC.s3;
+  const g2=a=>`1세대 ${a[0]} · 2세대 ${a[1]}`,g3=a=>`1세대 ${a[0]} · 2세대 ${a[1]} · 3세대 ${a[2]}`;
+  let h="";
+  if(REC.s1.length)h+=sec(1,"1단계 · 가로등 설계하기",`<ul>${REC.s1.map((r,i)=>`<li>${REC.s1.length>1?`${i+1}번째 작동: `:""}감지 장치 ${SNAME[r.sensor]} · 제어 장치 "${SWORD[r.sensor]} ${r.thr}보다 ${r.sensor==="sound"?"작으면":"낮으면"} 켜요" · 구동 장치 전구 → <span class="${r.ok?"ok":"no"}">${r.p}%${r.ok?" (성공)":""}</span></li>`).join("")}</ul>`);
+  if(A.before||A.after)h+=sec(2,"2단계 · 별이 빨라진다",(A.before?`<p>별이 빨라지기 전: ${g2(A.before)}</p>`:"")+(A.after?`<p>별이 세 배 빨라진 뒤 동안만 세면: ${g2(A.after)}</p>`:"")+(A.after?`<p>1세대는 명령은 잘 지키지만, 별이 빨라질수록 켜고 끄는 일이 잦아져서 점점 늦어지고 지쳤어요. 2세대는 지치지 않고 빛을 감지해서 바로 켜고 껐어요.</p>`:""));
+  if(B.before||B.cloud||B.final)h+=sec(3,"3단계 · 스스로 배우는 가로등",(B.before?`<p>별이 더 빨라지기 전: ${g3(B.before)}</p>`:"")+
+    (B.cloud?`<p>낮에 구름이 지나갈 때: 2세대는 어두워졌다고 생각해서 켜졌고, 3세대는 아직 낮인 걸 알고 꺼진 채로 있었어요.</p>`:"")+
+    (B.learned?`<p>별이 더 빨라진 뒤: 3세대는 하루 길이를 다시 재는 동안 빛 센서로 판단하다가, 새 길이를 배워서 스스로 일정을 바꿨어요.</p>`:"")+
+    (B.final?`<p>마무리할 때: ${g3(B.final)}</p>`:""));
+  $("recBody").innerHTML=h||`<p class="note">아직 기록이 없어요.</p>`;
+  $("recOv").hidden=false;document.body.style.overflow="hidden";
+  const f=focus!=null&&$("rec_"+focus);
+  if(f){f.classList.add("focus");requestAnimationFrame(()=>f.scrollIntoView({block:"start"}));}else $("recOv").scrollTop=0;
+  $("recClose").focus({preventScroll:true});
+}
+function recClose(){if($("recOv").hidden)return;$("recOv").hidden=true;document.body.style.overflow="";}
+$("recOpen").onclick=()=>recOpen();
+$("recClose").onclick=recClose;
+$("recOv").addEventListener("click",e=>{if(e.target===$("recOv"))recClose();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")recClose();});
+for(const i of [1,2,3,4]){const t=$("tab"+i);
+  const go=()=>{if(i!==cur&&done.has(i))recOpen(i===4?null:i);};
+  t.addEventListener("click",go);t.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}});}
 function show(n){
   for(const i of [1,2,3,4])$("step"+i).hidden=i!==n;
-  for(const i of [1,2,3,4]){const t=$("tab"+i);if(i===n)t.setAttribute("aria-current","step");else t.removeAttribute("aria-current");t.classList.toggle("done",i!==n&&done.has(i));}
+  for(const i of [1,2,3,4]){const t=$("tab"+i);if(i===n)t.setAttribute("aria-current","step");else t.removeAttribute("aria-current");t.classList.toggle("done",i!==n&&done.has(i));
+    const can=i!==n&&done.has(i);if(can){t.setAttribute("role","button");t.tabIndex=0;t.title="눌러서 이 단계의 기록 보기";}else{t.removeAttribute("role");t.removeAttribute("tabindex");t.removeAttribute("title");}}
+  recSync();
   cur=n;startWorld(n);window.scrollTo({top:0,behavior:"smooth"});
 }
 
@@ -336,14 +391,14 @@ function step(dt){
   const covering=W.cloudX!=null&&W.cloudX>-40&&W.cloudX<620,eNow=Math.sin(2*Math.PI*ph);
   const cloudK=covering?1:0;
   /* 별이 빨라서 구름이 지나가는 동안 밤과 낮이 바뀔 수 있어요. 낮에 덮는 순간이 오면 그때 낮 메시지를 보여 줘요 */
-  if(covering&&eNow>0.1&&!W.cloudDay){W.cloudDay=true;W.clouded=true;W.cloudMsg=true;const t=$("toast3");t.className="toast";t.textContent="낮에 구름이 하늘을 덮었어요. 2세대는 어두워졌다고 생각해서 켜지지만, 3세대는 아직 낮인 걸 알고 꺼진 채로 있어요.";}
+  if(covering&&eNow>0.1&&!W.cloudDay){W.cloudDay=true;W.clouded=true;if(W.n===3)REC.s3.cloud=true;W.cloudMsg=true;const t=$("toast3");t.className="toast";t.textContent="낮에 구름이 하늘을 덮었어요. 2세대는 어두워졌다고 생각해서 켜지지만, 3세대는 아직 낮인 걸 알고 꺼진 채로 있어요.";}
   else if(covering&&!W.cloudMsg){W.cloudMsg=true;const t=$("toast3");t.className="toast";t.textContent="밤에는 구름이 껴도 이미 어두워서 가로등은 그대로예요. 낮에 구름이 끼면 어떻게 될까요?";}
   const obs=cloudK?light*.12:light;
   const need=light<NEED;
   /* 해 뜨는 순간 (3세대가 하루 길이를 잼) */
   if(Math.floor(W.ph)>Math.floor(prevPh)){W.days++;if(W.fasted)W.fastDays++;
     const g=W.g3,measured=W.t-g.lastSunrise;
-    if(g.lastSunrise>0&&g.changedAt>=0&&g.lastSunrise>=g.changedAt){g.P=measured;g.learning=false;g.changedAt=-1;}
+    if(g.lastSunrise>0&&g.changedAt>=0&&g.lastSunrise>=g.changedAt){g.P=measured;g.learning=false;g.changedAt=-1;if(W.n===3)REC.s3.learned=true;}
     g.lastSunrise=W.t;g.anchor=W.t;}
   /* 1세대: 사람이 하늘을 보고 명령대로 켜고 꺼요. 다만 막대를 들기까지 시간이 걸리고, 지칠수록 더 늦어요 */
   const want1=light<NEED;if(want1!==W.on1){W.lag1+=dt;if(W.lag1>=0.15+W.fat){W.on1=want1;W.lag1=0;if(W.day<DAY0-0.01)W.fat=Math.min(0.55,W.fat+0.05);}}else W.lag1=0;
@@ -395,6 +450,7 @@ function finish1(){
   $("thr").disabled=false;$("fast1").disabled=true;
   $("run1").disabled=false;$("run1").textContent="다시 작동해 보기";
   const p=Math.round(W.ok[0]/W.tot*100),t=$("toast1");$("m1Score").className=p>=95?"ok":"bad";
+  REC.s1.push({sensor,thr,p,ok:sensor==="light"&&p>=95});recSync();
   if(sensor!=="light"){t.className="toast bad";t.textContent=sensor==="sound"?`제때 켠 시간 ${p}%. 소리는 밤낮과 상관없이 커졌다 작아졌다 해요. 어두워진 것을 알아채려면 무엇을 감지해야 할까요?`:`제때 켠 시간 ${p}%. 온도는 해가 진 뒤에도 한참 따뜻하고, 해가 뜬 뒤에도 한동안 차가워요. 어두워진 것을 바로 알아채려면 무엇을 감지해야 할까요?`;return;}
   if(p>=95){t.className="toast ok";t.textContent=`제때 켠 시간 ${p}%! 내 가로등이 어두워지면 켜지고 밝아지면 꺼져요.`;$("next1").disabled=false;done.add(1);return;}
   t.className="toast bad";t.textContent=thr>NEED?`제때 켠 시간 ${p}%. 아직 밝은데 너무 일찍 켜져요. 기준 숫자를 조금 낮춰 보세요.`:`제때 켠 시간 ${p}%. 이미 어두운데 너무 늦게 켜져요. 기준 숫자를 조금 높여 보세요.`;
@@ -403,14 +459,14 @@ $("next1").onclick=()=>show(2);
 $("fast1").onclick=()=>{if(!W||!W.running)return;W.mul=W.mul===2?1:2;$("fast1").textContent=W.mul===2?"원래 빠르기로":"빠르게 (2배)";};
 
 /* 2단계 */
-$("fast2").onclick=()=>{if(W.fasted)return;W.fasted=true;W.day=DAY0/3;W.fastDays=0;$("fast2").disabled=true;$("toast2").className="toast";$("toast2").textContent="별이 세 배 빨리 돌기 시작했어요. 두 가로등을 지켜보세요.";};
-$("next2").onclick=()=>show(3);
+$("fast2").onclick=()=>{if(W.fasted)return;REC.s2.before=[recPct(0),recPct(1)];REC.s2.base={ok:W.ok.slice(),tot:W.tot};recSync();W.fasted=true;W.day=DAY0/3;W.fastDays=0;$("fast2").disabled=true;$("toast2").className="toast";$("toast2").textContent="별이 세 배 빨리 돌기 시작했어요. 두 가로등을 지켜보세요.";};
+$("next2").onclick=()=>{const b=REC.s2.base,dt=b?W.tot-b.tot:0;REC.s2.after=dt>0?[0,1].map(i=>Math.round((W.ok[i]-b.ok[i])/dt*100)+"%"):[recPct(0),recPct(1)];show(3);};
 
 /* 3단계 */
 $("cloud3").onclick=()=>{if(W.cloudX!=null)return;W.cloudX=-160;W.cloudMsg=false;W.cloudDay=false;};
-$("fast3").onclick=()=>{W.fastCount=(W.fastCount||0)+1;if(W.fastCount>2)return;if(W.fastCount===2)$("fast3").disabled=true;const newDay=W.fastCount===1?DAY0/5:DAY0/7;W.day=newDay;W.fasted=true;W.g3.learning=true;W.g3.changedAt=W.t;$("toast3").className="toast";$("toast3").textContent="별이 더 빨라졌어요. 3세대는 하루 길이를 다시 재는 동안 빛 센서로 판단하다가, 새 길이를 배우면 스스로 일정을 바꿔요.";};
+$("fast3").onclick=()=>{W.fastCount=(W.fastCount||0)+1;if(W.fastCount>2)return;if(W.fastCount===1){REC.s3.before=[recPct(0),recPct(1),recPct(2)];recSync();}if(W.fastCount===2)$("fast3").disabled=true;const newDay=W.fastCount===1?DAY0/5:DAY0/7;W.day=newDay;W.fasted=true;W.g3.learning=true;W.g3.changedAt=W.t;$("toast3").className="toast";$("toast3").textContent="별이 더 빨라졌어요. 3세대는 하루 길이를 다시 재는 동안 빛 센서로 판단하다가, 새 길이를 배우면 스스로 일정을 바꿔요.";};
 $("next3").onclick=()=>{goFinal();};
-function goFinal(){done.add(3);const s=scores3||["-","-","-"];$("f1").textContent=s[0];$("f2").textContent=s[1];$("f3").textContent=s[2];show(4);done.add(4);}
+function goFinal(){done.add(3);const s=scores3||["-","-","-"];REC.s3.final=s.slice();$("f1").textContent=s[0];$("f2").textContent=s[1];$("f3").textContent=s[2];show(4);done.add(4);}
 
 /* 처음부터 */
 let resetArm=0;
@@ -419,7 +475,7 @@ $("reset").onclick=()=>{
   resetArm=0;$("reset").textContent="처음부터 다시";resetAll();
 };
 function resetAll(){done.clear();sensor="";thr=70;$("thr").value=70;$("sensors").querySelectorAll(".opt").forEach(x=>x.setAttribute("aria-pressed","false"));$("ruleText").innerHTML='센서 값이 <b id="thrOut">70</b>보다 작으면 켜요.';$("m1Label").textContent="센서 값";
-  $("run1").textContent="작동해 보기";$("run1").disabled=false;$("thr").disabled=false;$("fast1").disabled=true;$("next1").disabled=true;$("next2").disabled=true;$("next3").disabled=true;$("fast2").disabled=false;["toast1","toast2","toast3"].forEach(i=>{$(i).textContent="";$(i).className="toast";});scores3=null;show(1);}
+  $("run1").textContent="작동해 보기";$("run1").disabled=false;$("thr").disabled=false;$("fast1").disabled=true;$("next1").disabled=true;$("next2").disabled=true;$("next3").disabled=true;$("fast2").disabled=false;["toast1","toast2","toast3"].forEach(i=>{$(i).textContent="";$(i).className="toast";});scores3=null;recClear();show(1);}
 
 /* 선생님 바로가기: 학생용 주소(github.io)에서는 ?teacher 를 붙였을 때만 보여요 */
 /* 선생님 화면: github.io에서는 ?teacher 와 비밀번호(teacher-lock.js)가 있어야 보여요. 잠금 파일이 없는 사본에서는 github.io가 아니면 보여요. */
