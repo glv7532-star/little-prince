@@ -171,6 +171,25 @@ details.kept ul{margin:8px 0 0;padding-left:1.1em;font-size:.92rem;display:flex;
 .quiz .qn{font-size:.85rem;color:var(--muted)}
 .quiz .q{font-family:var(--display);font-size:1.35rem;line-height:1.3}
 .opt.right{border-color:var(--ok);background:var(--warm-bg)}.opt.wrong{border-color:var(--bad);background:var(--thorn-bg);opacity:.75}
+/* 내 기록 보기: 지난 단계에서 한 것을 다시 보기만 하는 창 */
+.stepi.done:not([aria-current]){cursor:pointer;border-color:var(--ok)}
+.recbtn{align-self:flex-end;font:inherit;font-size:.92rem;padding:7px 14px;border-radius:999px;border:1.5px solid var(--accent);background:var(--paper);color:var(--accent);cursor:pointer}
+.recbtn:focus-visible,.stepi:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.recov{position:fixed;inset:0;background:rgba(20,24,30,.5);display:flex;align-items:flex-start;justify-content:center;padding:24px 14px;z-index:50;overflow-y:auto;overscroll-behavior:contain}
+.recpanel{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:620px;width:100%;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.rechead{display:flex;align-items:center;gap:10px}
+.rechead h2{font-family:var(--display);font-size:1.6rem;margin:0;line-height:1.1;flex:1}
+.rechead .btn{padding:8px 16px}
+.recsec{border-top:1px solid var(--line);padding:10px 8px 6px;border-radius:10px;scroll-margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.recsec.focus{background:var(--accent-bg);border-top-color:transparent}
+.recsec h3{font-family:var(--display);font-size:1.25rem;margin:0;line-height:1.2}
+.recsec p{margin:0;font-size:.95rem;word-break:keep-all}
+.rect{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;background:var(--paper);font-size:.93rem;word-break:keep-all}
+.rect b.t{font-size:1rem}
+.rect ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:2px}
+.rect .dk{font-weight:700;white-space:nowrap}
+.rect .dk.del{color:var(--bad)}.rect .dk.keep{color:var(--ok)}
+.rect .sm{color:var(--muted);font-size:.85rem}
 </style>
 <script src="../teacher-lock.js"></script>
 </head>
@@ -187,6 +206,7 @@ details.kept ul{margin:8px 0 0;padding-left:1.1em;font-size:.92rem;display:flex;
     <div class="stepi" id="tab2"><b>2</b>게시판 관리하기</div>
     <div class="stepi" id="tab3"><b>3</b>나의 메아리</div>
   </nav>
+  <button class="recbtn" id="recOpen" hidden>📋 내 기록 보기</button>
 
   <!-- 1단계 -->
   <section class="card" id="step1">
@@ -245,6 +265,13 @@ details.kept ul{margin:8px 0 0;padding-left:1.1em;font-size:.92rem;display:flex;
   </section>
 
   <button class="link" id="reset">처음부터 다시</button>
+  <div class="recov" id="recOv" hidden role="dialog" aria-modal="true" aria-labelledby="recTitle">
+    <div class="recpanel">
+      <div class="rechead"><h2 id="recTitle">내 기록</h2><button class="btn primary" id="recClose">닫기</button></div>
+      <p class="note">지난 날에 한 것을 다시 볼 수만 있어요. 여기서는 고칠 수 없어요.</p>
+      <div id="recBody"></div>
+    </div>
+  </div>
   <footer class="credit" style="margin-top:8px;padding-top:12px;border-top:1px solid var(--line);font-size:.78rem;line-height:1.55;color:var(--muted);word-break:keep-all;display:flex;flex-direction:column;gap:4px">
     <p style="margin:0"><b>기획·차시 재구성·제작</b> 서울강빛초등학교 교사 김지훈</p>
     <p style="margin:0">© 2026 김지훈. All rights reserved. 이 프로그램의 기획, 차시 재구성, 발문과 문항, 그림, 화면 구성은 제작자의 창작물이며 저작권법의 보호를 받습니다. 제작자의 허락 없이 복제, 수정, 배포하거나 다른 곳에 게시할 수 없으며, 상업적으로 이용할 수 없습니다.</p>
@@ -409,7 +436,9 @@ function drawMountain(el,st){el.innerHTML=`<svg viewBox="0 -14 200 214" role="im
 const hatSvg=c=>`<svg viewBox="0 0 84 56" aria-hidden="true"><path d="M14 40 C14 16 28 6 42 6 C56 6 70 16 70 40Z" fill="${c}"/><ellipse cx="42" cy="42" rx="38" ry="8" fill="${c}"/><path d="M16 34 Q42 40 68 34 L69 39 Q42 45 15 39Z" fill="#fff" opacity=".35"/></svg>`;
 
 function show(n){cur=n;
-  for(const i of [1,2,3]){$("step"+i).hidden=i!==n;const t=$("tab"+i);if(i===n)t.setAttribute("aria-current","step");else t.removeAttribute("aria-current");t.classList.toggle("done",i!==n&&done.has(i));}
+  for(const i of [1,2,3]){$("step"+i).hidden=i!==n;const t=$("tab"+i);if(i===n)t.setAttribute("aria-current","step");else t.removeAttribute("aria-current");t.classList.toggle("done",i!==n&&done.has(i));
+    const can=i!==n&&done.has(i);if(can){t.setAttribute("role","button");t.tabIndex=0;t.title="눌러서 이 단계의 기록 보기";}else{t.removeAttribute("role");t.removeAttribute("tabindex");t.removeAttribute("title");}}
+  recSync();
   if(n===2)render2();if(n===3)render3();
   if(!instant)window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});}
 
@@ -473,7 +502,7 @@ function fromLabel(x){const c=x.ctx?`<span class="ctx">(${esc(x.ctx)})</span>`:"
 function echoHTML(){if(!lastEchoDay)return `<span class="lbl">메아리 AI</span><span class="empty">아직 아무 말도 배우지 않았어요. 밤이 되면 게시판의 글을 배워요.</span>`;
   if(!echoes.length)return `<span class="lbl">${DN[lastEchoDay-1]} 밤, 메아리 AI가 돌려준 메아리</span><span class="empty">"……" 게시판에 남은 글이 없어서 배운 말이 없어요.</span>`;
   return `<span class="lbl">${DN[lastEchoDay-1]} 밤, 메아리 AI가 돌려준 메아리</span><ul class="echoes" id="echoList">${echoes.map((e,i)=>`<li class="echo">${esc(e.text)}<span class="tags">${e.twist?`<span class="tg grp">내 모자 이야기</span>`:e.k==="hate"&&e.grp?`<span class="tg grp">차별 표현</span>`:""}${e.isNew?`<button class="tg new" data-i="${i}">새로 만든 말</button>`:""}</span><span class="src" id="es${i}" hidden>${e.src||""}</span></li>`).join("")}</ul>`;}
-function render2(){
+function render2(){recSync();
   $("hatBox").hidden=phase!=="hat";$("dayBox").hidden=phase==="hat";if(phase==="hat")return;
   $("days").innerHTML=DN.map((n,i)=>`<span class="${i+1===day?"on":i+1<day?"done":""}">${n}</span>`).join("")+`<span class="me">나 ${hatSvg(HATC[myHat])}${HAT[myHat]}</span>`;
   $("dayTitle").textContent=phase==="end"?"셋째 날 밤이 지났어요":`${DN[day-1]} 아침`;
@@ -508,7 +537,7 @@ async function askFix(x){if(fixLeft<=0)return;fixLeft--;const rw=fixOf(x);
 /* 자동 지우개 */
 $("eraserChips").innerHTML=WORDS.map(w=>`<button class="chip" data-w="${w}" aria-pressed="false">${w}</button>`).join("");
 $("eraserChips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const w=b.dataset.w;eraserWords.has(w)?eraserWords.delete(w):eraserWords.add(w);b.setAttribute("aria-pressed",eraserWords.has(w)?"true":"false");$("eraserUse").disabled=!eraserWords.size;};
-$("eraserUse").onclick=()=>{if(!eraserWords.size)return;eraser="yes";applyEraser(true);render2();};
+$("eraserUse").onclick=()=>{if(!eraserWords.size)return;eraser="yes";eraserDay=day;applyEraser(true);render2();};
 $("eraserSkip").onclick=()=>{eraser="skip";eraserWords.clear();render2();};
 
 /* 밤: 메아리 AI가 게시판의 글을 배우고 메아리를 만들어요 */
@@ -532,6 +561,7 @@ $("night").onclick=async()=>{if(busy)return;if(phase==="end"){done.add(2);show(3
   const K=board();if(day<=2&&K.some(x=>ek(x)==="hate"&&isHat(x.who)&&x.who===HAT[otherHat()]))twistArmed=true;
   const g=gen;if(!instant&&!reduce){$("toast2").textContent="메아리 AI가 게시판에 남은 글을 배우는 중이에요…";await sleep(900);}if(g!==gen)return;
   echoes=genEchoes(K,day);lastEchoDay=day;learnedSt=mState();busy=false;
+  echoByDay[day]=echoes.map(e=>({text:e.text,isNew:!!e.isNew,twist:!!e.twist}));
   if(day<3){startDay(day+1);}else{phase="end";banners=[];render2();}
   if(!instant){const r=$("mt").getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)$("mt").scrollIntoView({block:"center",behavior:reduce?"auto":"smooth"});}};
 const baobabKept=()=>posts.some(x=>x.tag==="baobab"&&x.dec==="keep");
@@ -582,10 +612,42 @@ function renderQuiz(){if(qi>=QUIZ.length){$("quiz").innerHTML=`<p class="note">�
 
 /* 처음부터 */
 let gen=0;/* 처음부터 다시를 누를 때마다 늘어요: 기다리던 일(밤 공부·고쳐 쓰기)이 끝난 뒤 옛 상태를 덮어쓰지 않게 */
-function resetAll(){gen++;busy=false;p1=0;done=new Set();myHat=null;posts=[];day=0;phase="hat";echoes=[];lastEchoDay=0;eraser="no";eraserWords=new Set();twistArmed=false;twistShown=false;nid=0;qi=0;qOrder=[];ending=null;banners=[];learnedSt=null;
+function resetAll(){gen++;busy=false;p1=0;done=new Set();myHat=null;posts=[];day=0;phase="hat";echoes=[];lastEchoDay=0;eraser="no";eraserWords=new Set();twistArmed=false;twistShown=false;nid=0;qi=0;qOrder=[];ending=null;banners=[];learnedSt=null;echoByDay={};eraserDay=0;recClose();
   $("hats").querySelectorAll(".hat").forEach(x=>x.setAttribute("aria-pressed","false"));$("startDays").disabled=true;
   $("eraserChips").querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed","false"));$("eraserUse").disabled=true;$("fin3").hidden=true;
   drawComic();show(1);}
+/* 내 기록 보기: 날마다 내가 고른 것과 그날 밤 메아리를 보기만 해요(고칠 수 없음). 글의 종류는 아이가 판단할 몫이라 보여 주지 않아요 */
+let echoByDay={},eraserDay=0;
+function recHas(){return !!myHat&&phase!=="hat";}
+function recSync(){$("recOpen").hidden=!recHas();}
+function decHTML(x){if(x.fixing)return `<span class="dk">✏️ 고쳐 쓰는 중</span>`;if(x.fixed)return `<span class="dk keep">✏️ 고쳐 쓰기</span> → 「${esc(textOf(x))}」`;
+  return x.dec==="keep"?`<span class="dk keep">두기</span>`:x.dec==="del"?`<span class="dk del">지우기</span>`:x.dec==="auto"?`<span class="dk del">🧽 자동 지우개가 지움</span>`:`<span class="dk">아직 안 고름</span>`;}
+const srcTxt=x=>x.src==="echo"?"메아리를 듣고 올린 글":x.src==="twist"?"메아리를 듣고 올린 글 · 내 모자 이야기":x.src==="evade"?"지우개를 피해 올린 글":"";
+function recOpen(focus){
+  const sec=(k,name,body)=>`<section class="recsec" id="rec_${k}"><h3>${name}</h3>${body}</section>`;
+  let h="";
+  if(done.has(1)||myHat)h+=sec(1,"1단계 · 메아리 산",`<p>메아리 산은 사실 마을 게시판의 글을 배워 말을 돌려주는 '메아리 AI'였어요. 나는 사흘 동안 게시판 관리자가 되었어요.</p>`);
+  if(myHat&&phase!=="hat"){const last=phase==="end"?3:day;let d2=`<p>내 모자: <b>${HAT[myHat]}</b></p>`;
+    for(let d=1;d<=last;d++){const P=posts.filter(x=>x.day===d);if(!P.length)continue;const E=echoByDay[d];
+      d2+=`<div class="rect"><b class="t">${DN[d-1]}${d===day&&phase!=="end"&&!E?" (오늘)":""}</b>`+(eraser==="yes"&&eraserDay===d?`<p>자동 지우개를 썼어요. 지운 낱말: ${[...eraserWords].map(w=>`'${esc(w)}'`).join(", ")}</p>`:"")+
+        `<p>올라온 글과 내가 고른 것</p><ul>${P.map(x=>`<li>「${esc(x.fixed?x.orig:textOf(x))}」 ${decHTML(x)}${srcTxt(x)?` <span class="sm">(${srcTxt(x)})</span>`:""}</li>`).join("")}</ul>`+
+        (E?`<p>그날 밤 메아리 AI가 돌려준 메아리</p>`+(E.length?`<ul>${E.map(e=>`<li>“${esc(e.text)}”${e.twist?` <span class="sm">(내 모자 이야기)</span>`:e.isNew?` <span class="sm">(새로 만든 말)</span>`:""}</li>`).join("")}</ul>`:`<p class="sm">"……" 게시판에 남은 글이 없어서 배운 말이 없어요.</p>`):"")+`</div>`;}
+    h+=sec(2,"2단계 · 게시판 관리하기",d2);}
+  if(cur===3&&ending)h+=sec(3,"3단계 · 나의 메아리",`<p>나의 결말: <b>${esc(ENDS[ending][0])}</b></p><p class="sm">결말이 나온 까닭과 나의 관리 기록은 3단계 화면에서 볼 수 있어요.</p>`);
+  $("recBody").innerHTML=h||`<p class="note">아직 기록이 없어요.</p>`;
+  $("recOv").hidden=false;document.body.style.overflow="hidden";
+  const f=focus!=null&&$("rec_"+focus);
+  if(f){f.classList.add("focus");requestAnimationFrame(()=>f.scrollIntoView({block:"start"}));}else $("recOv").scrollTop=0;
+  $("recClose").focus({preventScroll:true});
+}
+function recClose(){if($("recOv").hidden)return;$("recOv").hidden=true;document.body.style.overflow="";}
+$("recOpen").onclick=()=>recOpen();
+$("recClose").onclick=recClose;
+$("recOv").addEventListener("click",e=>{if(e.target===$("recOv"))recClose();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")recClose();});
+for(const i of [1,2,3]){const t=$("tab"+i);
+  const go=()=>{if(i!==cur&&done.has(i))recOpen(i);};
+  t.addEventListener("click",go);t.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}});}
 let resetArm=0;
 $("reset").onclick=()=>{if(Date.now()-resetArm>4000){resetArm=Date.now();$("reset").textContent="정말 처음부터 할까요? 한 번 더 누르세요";setTimeout(()=>{$("reset").textContent="처음부터 다시";},4000);return;}
   resetArm=0;$("reset").textContent="처음부터 다시";resetAll();};
