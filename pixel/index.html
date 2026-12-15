@@ -55,6 +55,20 @@ h1{font-family:var(--display);font-weight:700;font-size:2.1rem;line-height:1.1;m
 .grid{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden;width:100%;aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none}
 .grid.g8{max-width:360px}.grid.g16{max-width:440px}.grid.gw{max-width:640px;aspect-ratio:21/13}
 .code.mid{font-size:14px;letter-spacing:.1em}
+.wwrap{width:100%;max-width:640px;display:flex;flex-direction:column;gap:6px}
+.wbar{display:flex;align-items:center;gap:8px}
+.wbar .btn{flex:0 0 auto;padding:8px 14px}
+.wbar .btn:disabled{opacity:.4;cursor:default}
+.wbar b{flex:1;text-align:center;font-family:var(--display);font-size:1.3rem}
+.wstrip{display:grid;gap:1px;padding:0 1px;width:100%}
+.wstrip span{text-align:center;font-family:var(--mono);font-weight:700;font-size:clamp(14px,3.4vw,24px);line-height:1.6;color:var(--ink);background:var(--accent-bg);border-radius:3px;font-variant-numeric:tabular-nums}
+.grid.gw i:nth-child(21n+7),.grid.gw i:nth-child(21n+14),.wstrip span:nth-child(7),.wstrip span:nth-child(14){margin-right:2px}
+.grid.gw i.rc{box-shadow:inset 0 3px 0 var(--accent),inset 0 -3px 0 var(--accent)}
+.code.wcode{font-size:clamp(15px,2.6vw,21px);letter-spacing:.08em;color:var(--ink);line-height:1.55}
+.code.wcode .wl{display:block;cursor:pointer;border-radius:4px;padding:0 4px}
+.code.wcode .wl.on{background:var(--accent-bg);outline:2px solid var(--accent)}
+.code.wcode .rn{display:inline-block;min-width:2.2em;color:var(--muted);font-size:.8em;letter-spacing:0}
+.code.wcode .gp{margin-right:.7em}
 .grid i{display:block;background:var(--cell)}
 .grid i.v1{background:var(--on)}
 .grid.color i.v1{background:var(--c1)}.grid i.v2{background:var(--c2)}.grid i.v3{background:var(--c3)}.grid i.v4{background:var(--c4)}
@@ -266,9 +280,13 @@ html,body{overscroll-behavior-y:contain}
   <!-- 마지막 숨은 낱말: 칠하면 오늘 배운 두 낱말(복제, 공유)이 나타나요 -->
   <section class="card" id="step6" hidden>
     <h2>마지막 숨은 낱말 <span id="wNo">(1/2)</span></h2>
-    <p class="note">오늘 배운 것을 숫자 속에 숨겨 두었어요. 1은 칠하고 0은 비워 두어요. 손가락으로 끌면서 칠해도 돼요. 어떤 낱말이 나타날까요?</p>
-    <div class="grid gw" id="gw" style="grid-template-columns:repeat(21,1fr)"></div>
-    <div class="codebox"><p>숨은 낱말의 숫자 (한 줄에 21개, 모두 13줄)</p><pre class="code mid" id="codeW"></pre></div>
+    <p class="note">오늘 배운 것을 숫자 속에 숨겨 두었어요. 1은 칠하고 0은 비워 두어요. 손가락으로 끌면서 칠해도 돼요. ▲▼ 단추로 줄을 옮기면 그 줄의 숫자가 칸 바로 위에 크게 나와요. 어떤 낱말이 나타날까요?</p>
+    <div class="wwrap">
+      <div class="wbar"><button class="btn" id="wUp">▲ 윗줄</button><b id="wRowLab">1줄 / 13줄</b><button class="btn" id="wDown">아랫줄 ▼</button></div>
+      <div class="wstrip" id="wStrip" style="grid-template-columns:repeat(21,1fr)" aria-label="지금 줄의 숫자"></div>
+      <div class="grid gw" id="gw" style="grid-template-columns:repeat(21,1fr)"></div>
+    </div>
+    <div class="codebox"><p>숨은 낱말의 숫자 (한 줄에 21개, 모두 13줄) · 줄을 누르면 그 줄이 위에 크게 나와요</p><pre class="code wcode" id="codeW"></pre></div>
     <div class="row">
       <button class="btn" id="clearW">모두 지우기</button>
       <button class="btn primary" id="checkW">다 칠했어요</button>
@@ -480,9 +498,23 @@ $("roleS").onclick=()=>setRole("S");$("roleR").onclick=()=>setRole("R");
 const WORDS=[["복제",["000000000000000000000", "001000001000000001010", "001000001001111001010", "001111111000010001010", "001000001000010001010", "001111111000101011010", "000001000000101001010", "011111111101000101010", "000000000001000101010", "001111111000000001010", "000000001000000001010", "000000001000000000010", "000000000000000000000"]],["공유",["000000000000000000000", "011111110000011111000", "000000010000100000100", "000000010000100000100", "000001000000100000100", "011111111100011111000", "000000000000000000000", "000111110001111111110", "001000001000010001000", "001000001000010001000", "001000001000010001000", "000111110000010001000", "000000000000000000000"]]];
 const WMEAN={"복제":"똑같이 하나 더 만드는 것","공유":"여러 사람이 함께 나누어 갖는 것"};
 let sw=new Array(21*13).fill(0),wIdx=0,wAns=null,wFrom4=false,wDone=false;
-function setWord(k){wIdx=k;wAns=WORDS[k][1].join("").split("").map(Number);sw.fill(0);render($("gw"),sw);[...$("gw").children].forEach(c=>c.classList.remove("wrong"));$("codeW").textContent=WORDS[k][1].join("\n"); /* 1을 굵게 하면 숫자만 보고도 낱말이 보여서, 숨은 낱말은 모두 같은 굵기로 보여 줘요 */$("wNo").textContent=`(${k+1}/2)`;$("toastW").textContent="";$("toastW").className="toast";$("checkW").disabled=false;$("nextWRow").hidden=true;}
-makeGrid($("gw"),21,sw,()=>1,()=>{render($("gw"),sw);[...$("gw").children].forEach(c=>c.classList.remove("wrong"));},()=>!$("checkW").disabled,13);
-$("clearW").onclick=()=>{if($("checkW").disabled)return;sw.fill(0);render($("gw"),sw);[...$("gw").children].forEach(c=>c.classList.remove("wrong"));$("toastW").textContent="";};
+/* 지금 줄(wRow): 그 줄의 숫자를 칸 바로 위에 크게 보여 주고, 칸과 숫자 목록에서도 표시해요(12월 15일 수업에서 숫자가 작아 안 보인다는 의견) */
+let wRow=0;
+function markRow(){
+  [...$("gw").children].forEach((c,i)=>c.classList.toggle("rc",Math.floor(i/21)===wRow));
+  $("wStrip").innerHTML=WORDS[wIdx][1][wRow].split("").map(d=>`<span>${d}</span>`).join("");
+  $("wRowLab").textContent=`${wRow+1}줄 / 13줄`;$("wUp").disabled=wRow<=0;$("wDown").disabled=wRow>=12;
+  $("codeW").querySelectorAll(".wl").forEach((l,i)=>l.classList.toggle("on",i===wRow));}
+function renderW(){render($("gw"),sw);markRow();}
+function setRow(r){wRow=Math.max(0,Math.min(12,r));markRow();}
+function setWord(k){wIdx=k;wAns=WORDS[k][1].join("").split("").map(Number);sw.fill(0);
+  /* 1을 굵게 하면 숫자만 보고도 낱말이 보여서, 숨은 낱말은 모두 같은 굵기로 보여 줘요. 7칸마다 조금 띄워 몇 번째 칸인지 세기 쉽게 해요 */
+  $("codeW").innerHTML=WORDS[k][1].map((s,r)=>`<span class="wl" data-r="${r}"><span class="rn">${r+1}</span>${s.slice(0,7)}<span class="gp"></span>${s.slice(7,14)}<span class="gp"></span>${s.slice(14)}</span>`).join("");
+  wRow=0;renderW();$("wNo").textContent=`(${k+1}/2)`;$("toastW").textContent="";$("toastW").className="toast";$("checkW").disabled=false;$("nextWRow").hidden=true;}
+makeGrid($("gw"),21,sw,()=>1,()=>renderW(),()=>!$("checkW").disabled,13);
+$("wUp").onclick=()=>setRow(wRow-1);$("wDown").onclick=()=>setRow(wRow+1);
+$("codeW").onclick=e=>{const l=e.target.closest(".wl");if(l)setRow(+l.dataset.r);};
+$("clearW").onclick=()=>{if($("checkW").disabled)return;sw.fill(0);renderW();$("toastW").textContent="";};
 $("checkW").onclick=()=>{
   /* 빈칸을 모두 빨간 테두리로 보여 주면 낱말이 그대로 드러나서, 잘못 칠한 칸만 표시하고 빠진 칸은 5개 이하일 때만 표시해요 */
   const extra=[],miss=[];for(let i=0;i<sw.length;i++){if(sw[i]&&!wAns[i])extra.push(i);else if(!sw[i]&&wAns[i])miss.push(i);}
