@@ -7,6 +7,7 @@
 <meta name="copyright" content="© 2026 김지훈. All rights reserved.">
 <!-- 어린 왕자와 일곱 번째 별 | 기획·차시 재구성·제작: 서울강빛초등학교 교사 김지훈 | © 2026 김지훈. 무단 복제·수정·배포 금지. -->
 <script src="teacher-lock.js"></script>
+<script src="open-dates.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap">
 <style>
@@ -21,6 +22,7 @@ a.card{display:flex;flex-direction:column;gap:2px;background:var(--paper);border
 a.card:hover,a.card:focus-visible{border-color:var(--accent);outline:none}
 a.card b{font-family:"Gaegu","Gowun Dodum",cursive;font-size:1.5rem;line-height:1.2}
 a.card span{font-size:.9rem;color:var(--muted)}
+a.card span.open{color:var(--accent)}
 #list{display:flex;flex-direction:column;gap:14px}
 #list[hidden]{display:none}
 .badge{display:inline-block;margin-left:10px;padding:2px 10px;border-radius:999px;font-size:.85rem;vertical-align:middle;background:var(--accent);color:var(--paper);font-family:"Gowun Dodum",sans-serif}
@@ -33,13 +35,13 @@ a.card span{font-size:.9rem;color:var(--muted)}
   <h1>어린 왕자와 일곱 번째 별</h1>
   <p id="intro">선생님이 알려 준 QR 코드로 오늘 차시에 들어오세요.</p>
   <nav id="list" hidden aria-label="차시 목록">
-  <a class="card" href="pixel/"><span>4차시</span><b>숫자로 그리는 그림</b></a>
+  <a class="card" href="pixel/"><span>3~4차시</span><b>숫자로 그리는 그림</b></a>
   <a class="card" href="baobab/"><span>5~6차시</span><b>바오밥 싹 감별 AI</b></a>
-  <a class="card" href="sheep/"><span>7차시</span><b>입마개를 그려 줘</b></a>
-  <a class="card" href="feed/"><span>8~9차시</span><b>보고 싶은 것만 보여 주는 별</b></a>
-  <a class="card" href="lamp/"><span>11~12차시</span><b>저절로 켜지는 가로등</b></a>
-  <a class="card" href="hire/"><span>21차시</span><b>편견을 배우는 AI 면접관</b></a>
-  <a class="card" href="echo/"><span>23~24차시</span><b>AI의 메아리 바꾸기</b></a>
+  <a class="card" href="sheep/"><span>7~8차시</span><b>입마개를 그려 줘</b></a>
+  <a class="card" href="feed/"><span>9~10차시</span><b>보고 싶은 것만 보여 주는 별</b></a>
+  <a class="card" href="lamp/"><span>12~13차시</span><b>저절로 켜지는 가로등</b></a>
+  <a class="card" href="hire/"><span>22차시</span><b>편견을 배우는 AI 면접관</b></a>
+  <a class="card" href="echo/"><span>25차시</span><b>AI의 메아리 바꾸기</b></a>
   </nav>
   <footer class="credit" style="margin-top:8px;padding-top:12px;border-top:1px solid var(--line);font-size:.85rem;line-height:1.55;color:var(--muted);word-break:keep-all;display:flex;flex-direction:column;gap:4px">
     <p style="margin:0"><b>기획·차시 재구성·제작</b> 서울강빛초등학교 교사 김지훈</p>
@@ -50,7 +52,11 @@ a.card span{font-size:.9rem;color:var(--muted)}
 /* 차시 목록은 선생님 화면(?teacher + 비밀번호)에서만 보여요. 학생은 차시별 QR로 들어와요. */
 if(window.LP_TEACHER){
   const list=document.getElementById("list");list.hidden=false;
-  list.querySelectorAll("a.card").forEach(a=>{a.href=a.getAttribute("href")+"?teacher";});
+  list.querySelectorAll("a.card").forEach(a=>{
+    /* 열리는 날짜(open-dates.js)가 아직 안 된 차시는 학생에게 언제 열리는지 함께 보여 줘요 */
+    const w=window.LP_OPEN_INFO&&window.LP_OPEN_INFO(a.getAttribute("href").replace(/\/$/,""));
+    if(w){const s=document.createElement("span");s.className="open";s.textContent="학생 화면은 "+w+"에 열려요";a.appendChild(s);}
+    a.href=a.getAttribute("href")+"?teacher";});
   document.getElementById("intro").textContent="차시를 누르면 선생님 화면으로 들어가요. 화면 위의 선생님 바로가기로 단계를 옮길 수 있어요.";
   const m=document.createElement("span");m.className="badge";m.textContent="선생님 모드";document.querySelector("h1").appendChild(m);
   const b=document.createElement("button");b.type="button";b.className="lock";b.textContent="이 기기 선생님 모드 잠그기";list.after(b);
