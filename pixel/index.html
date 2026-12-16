@@ -516,13 +516,17 @@ $("wUp").onclick=()=>setRow(wRow-1);$("wDown").onclick=()=>setRow(wRow+1);
 $("codeW").onclick=e=>{const l=e.target.closest(".wl");if(l)setRow(+l.dataset.r);};
 $("clearW").onclick=()=>{if($("checkW").disabled)return;sw.fill(0);renderW();$("toastW").textContent="";};
 $("checkW").onclick=()=>{
-  /* 빈칸을 모두 빨간 테두리로 보여 주면 낱말이 그대로 드러나서, 잘못 칠한 칸만 표시하고 빠진 칸은 5개 이하일 때만 표시해요 */
+  /* 빈칸을 모두 빨간 테두리로 보여 주면 낱말이 그대로 드러나서, 빠진 칸은 5개 이하일 때만 표시해요.
+     0인데 칠한 칸도 5개 이하일 때만 표시해요. 모든 칸을 칠한 뒤 빨간 테두리만 지우는 꼼수를 막으려는 거예요(12월 16일 수업) */
   const extra=[],miss=[];for(let i=0;i<sw.length;i++){if(sw[i]&&!wAns[i])extra.push(i);else if(!sw[i]&&wAns[i])miss.push(i);}
-  const mark=miss.length<=5?extra.concat(miss):extra;
+  const mark=(extra.length<=5?extra:[]).concat(miss.length<=5?miss:[]);
   [...$("gw").children].forEach((c,i)=>c.classList.toggle("wrong",mark.includes(i)));
   const t=$("toastW");
   if(extra.length||miss.length){t.className="toast bad";
-    t.textContent=(extra.length?`0인데 칠한 칸이 ${extra.length}개 있어요(빨간 테두리). `:"")+(miss.length?(miss.length<=5?`빠진 칸 ${miss.length}개도 빨간 테두리로 표시했어요.`:`아직 칠하지 않은 1이 ${miss.length}개 남았어요. 숫자를 한 줄씩 다시 비교해 보세요.`):"");return;}
+    const ps=[];if(extra.length)ps.push(`0인데 칠한 칸이 ${extra.length}개 있어요`+(extra.length<=5?"(빨간 테두리).":"."));
+    if(miss.length)ps.push(miss.length<=5?`빠진 칸 ${miss.length}개도 빨간 테두리로 표시했어요.`:`아직 칠하지 않은 1이 ${miss.length}개 남았어요.`);
+    if(extra.length>5||miss.length>5)ps.push("숫자를 한 줄씩 다시 비교해 보세요.");
+    t.textContent=ps.join(" ");return;}
   const w=WORDS[wIdx][0];$("checkW").disabled=true;t.className="toast ok";t.textContent=`'${w}'가 나타났어요! ${w}는 ${WMEAN[w]}이에요.`;recAdd("w",`${w}: ${WMEAN[w]}`);
   if(wIdx===0)$("nextWRow").hidden=false;
   else{wDone=true;$("capW").innerHTML=`<b>복제</b>와 <b>공유</b>, 오늘 배운 두 낱말이에요.<br>숫자만 있으면 그림을 한 칸도 틀리지 않고 똑같이 되살릴 수 있어요. 그것이 <b>복제</b>예요.<br>숫자만 보내면 멀리 있는 친구와도 같은 그림을 함께 나눌 수 있어요. 그것이 <b>공유</b>예요.<br>그래서 디지털 데이터는 복제와 공유가 쉬워요.`;$("capW").hidden=false;$("finWRow").hidden=false;}

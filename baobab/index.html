@@ -127,6 +127,10 @@ html,body{overscroll-behavior-y:contain}
 .sumc .meter i{display:block;height:100%;background:var(--accent)}
 .sumc.mid .meter i{background:var(--muted)} .sumc.wrong .meter i{background:var(--bad)} .sumc.picky .meter i{background:var(--baobab)}
 th{white-space:nowrap}
+/* 중간 점검 안내: 내 기준과 5개만 배운 AI의 판단이 다를 때 생기는 물음을 그 자리에서 풀어 줘요(12월 16일 수업) */
+.midnote{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:12px;background:var(--baobab-bg);border:2px solid var(--baobab)}
+.midnote strong{font-family:var(--display);font-size:1.25rem;line-height:1.2;word-break:keep-all}
+.midnote p{margin:0}
 .redo{border:2px solid var(--bad);background:var(--rose-bg);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
 .redo strong{font-family:var(--display);font-size:1.35rem;line-height:1.2}
 .redo p{margin:0}
@@ -246,6 +250,10 @@ th{white-space:nowrap}
       </div>
     </div>
     <div class="row" style="align-items:baseline;gap:12px"><span class="score" id="score">-</span><span class="note" id="scoreNote"></span></div>
+    <div class="midnote" id="midNote" hidden>
+      <strong>AI는 내가 적은 기준을 읽지 못해요</strong>
+      <p>0단계에 적은 기준은 내가 헷갈리지 않고 가르치려고 세운 것이에요. AI는 그 문장을 읽지 못하고, 내가 이름표를 붙인 싹 5개만 보고 스스로 규칙을 찾아요. 5개로는 규칙을 잘못 찾을 수 있어서, 내 기준과 다르게 고를 때가 있어요. 아래 막대에서 AI가 무엇을 중요하게 봤는지 살펴봐요.</p>
+    </div>
     <div class="redo" id="redo" role="alert" hidden>
       <strong>AI는 여러분이 가르친 대로만 배워요.</strong>
       <p id="redoMsg">대충 붙인 이름표는 없었나요? 내 기준이 정말 바오밥 싹과 장미 싹을 잘 나누는지도 다시 생각해 봐요.</p>
@@ -418,7 +426,7 @@ async function runTest(isMid){
   if(phase===1) done.add(3); if(phase===2) done.add(4);
   const preds=test.map(s=>predict(model,s));
   show(2); $("testTitle").textContent=mid?"중간 점검: 5개만 배운 AI":TITLES[phase];
-  $("score").textContent="검사 중"; $("scoreNote").textContent=""; $("redo").hidden=true; $("dropNote").hidden=true; $("bars").innerHTML="";
+  $("score").textContent="검사 중"; $("scoreNote").textContent=""; $("redo").hidden=true; $("dropNote").hidden=true; $("midNote").hidden=true; $("bars").innerHTML="";
   $("teachMore").disabled=$("goNext").disabled=true; $("speedBtn").disabled=$("skipBtn").disabled=false; $("speedBtn").textContent="빠르게";
   const grid=$("testGrid"); grid.innerHTML=test.map(()=>`<div class="cell wait"></div>`).join("");
   const slot=$("scanSlot"),beam=$("beam"),stamp=$("stamp"),bed=$("bed");
@@ -469,7 +477,7 @@ function finishTest(ok){
   if(low)$("redoMsg").textContent=oneKind?"바오밥 싹과 장미 싹 중 한 가지 이름표만 붙였어요. 두 가지를 모두 가르쳐야 AI가 둘을 구별할 수 있어요."
     :pct>=60?"AI가 내가 붙인 이름표에서 일정한 기준을 찾지 못했어요. 대충 붙인 이름표는 없었나요? 내 기준대로 하나하나 신중하게 붙여 봐요."
     :"대충 붙인 이름표는 없었나요? 내 기준이 정말 바오밥 싹과 장미 싹을 잘 나누는지도 다시 생각해 봐요.";
-  $("redo").hidden=!low; $("goNext").hidden=mid||low;
+  $("redo").hidden=!low; $("goNext").hidden=mid||low; $("midNote").hidden=!mid;
   /* 30개를 배웠는데 중간 점검보다 낮으면 원인을 골라 보게 해요 (다시 가르치라고 하지는 않아요) */
   const m5=results.mid,drop=!mid&&phase===0&&!low&&!instant&&m5&&pct<m5.pct;$("dropNote").hidden=!drop;
   if(drop){const k=Math.round((m5.pct-pct)/5);$("dropNums").textContent=`5개만 배웠을 때 ${m5.pct}% → 30개를 배웠을 때 ${pct}%`;
