@@ -9,12 +9,12 @@
   var OPEN={
     pixel:null,
     baobab:null,
-    sheep:"2026-12-17",
-    feed:null,
-    lamp:null,
-    speech:null,
-    hire:null,
-    echo:null
+    sheep:"2026-12-17",   // 7~8차시 목요일
+    feed:"2026-12-18",    // 9~10차시 금요일
+    lamp:"2026-12-21",    // 12~13차시 다음 주 월요일
+    speech:"2026-12-22",  // 17~18차시 다음 주 화요일
+    hire:"2026-12-23",    // 22차시: 교사 확인 전 임시(메아리보다 앞 차시라 하루 앞으로 둠)
+    echo:"2026-12-24"     // 25차시 목요일
   };
   function when(s){
     var m=/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?$/.exec(s||"");
