@@ -166,6 +166,7 @@ th{white-space:nowrap}
 .rechead h2{font-family:var(--display);font-size:1.6rem;margin:0;line-height:1.1;flex:1}
 .rechead .btn{padding:8px 16px}
 .recsec{border-top:1px solid var(--line);padding:10px 8px 6px;border-radius:10px;scroll-margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.recsum{border:2px solid var(--accent);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}.recsum h3{font-family:var(--display);font-size:1.2rem;margin:0;line-height:1.25}.recsum ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}.recsum li{display:flex;flex-direction:column;gap:2px;font-size:1rem;line-height:1.5;word-break:keep-all}.recsum .q{font-weight:700;color:var(--muted);font-size:.9rem}.recsum .t2{color:var(--muted)}.recsum .y{color:var(--ok);font-weight:700}.recsum .n{color:var(--bad);font-weight:700}.recsum .tip{margin:0;font-size:.9rem;color:var(--muted);word-break:keep-all}.recmore{margin:8px 0 0;font-weight:700;color:var(--muted);font-size:.95rem}
 .recsec.focus{background:var(--accent-bg);border-top-color:transparent}
 .recsec h3{font-family:var(--display);font-size:1.25rem;margin:0;line-height:1.2}
 .recsec p{margin:0;font-size:.95rem}
@@ -532,6 +533,17 @@ function recTest(t,label){
   if(t.drop)h+=`<p>정확도가 낮아진 까닭 (내 생각): ${esc(t.drop)}</p>`;
   if(t.low)h+=`<p class="note">이 시험 뒤 '다시 가르치기' 안내가 나왔어요.</p>`;
   return h+`</div>`;}
+/* 워크북에 옮겨 적을 것(12-18 교사 생각): 겪은 결과만 워크북 칸 순서대로 맨 위에 보여 줘요. '까닭'을 묻는 칸은 넣지 않아요 */
+function recSum(){
+  const row=(q,a)=>`<li><span class="q">${q}</span><span>${a}</span></li>`,todo=`<span class="t2">이 단계를 마치면 여기에 나와요.</span>`;
+  const T=REC.tests,last=k=>{const a=T.filter(t=>t.k===k);return a[a.length-1];},m=last("mid"),b=last(0),p=last(2),rule=REC.rules[REC.rules.length-1];
+  const top=t=>t&&t.imp?FEATS[t.imp.indexOf(Math.max(...t.imp))][1]:"한 가지 싹만 배워서 고를 수 없어요";
+  let s=row("내 기준과 AI가 가장 중요하게 본 것",b?`내 기준: <b>${rule?esc(rule):"(없음)"}</b><br>30개를 배운 AI가 가장 중요하게 본 것: <b>${top(b)}</b>`:todo);
+  s+=row("5개만 배웠을 때와 30개를 배웠을 때",m&&b?`정답률: 5개 <b>${m.pct}%</b> → 30개 <b>${b.pct}%</b>`:todo);
+  s+=row("편식한 AI의 판단",p?`장미 싹 <b>${p.rs}개</b> 중 <b>${p.rw}개</b>를 바오밥이라고 했어요.`:todo);
+  s+=row("정리",done.has(4)?`좋은 ( <b>품질</b> )의 데이터로 많은 ( <b>양</b> )의 학습을 할수록 인공지능의 문제 해결 능력이 향상된다.`:todo);
+  return `<section class="recsum"><h3>워크북 12쪽 [활동 5]에 옮겨 적을 것</h3><ul>${s}</ul><p class="tip">'왜'를 묻는 칸과 '조심해야 할 것'은 스스로 생각해서 써요.</p></section>`;
+}
 function recOpen(focus){
   const sec=(k,name,body)=>`<section class="recsec" id="rec_${k}"><h3>${name}</h3>${body}</section>`;
   const T=REC.tests,mids=T.filter(t=>t.k==="mid"),bases=T.filter(t=>t.k===0),nth=t=>bases.length>1?` (${bases.indexOf(t)+1}차)`:"";
@@ -541,7 +553,7 @@ function recOpen(focus){
   if(mids.length||bases.length)h+=sec(2,"2단계 · AI 시험",T.filter(t=>t.k==="mid"||t.k===0).map(t=>recTest(t,t.k==="mid"?"중간 점검: 5개만 배운 AI":"30개를 배운 AI"+nth(t))).join(""));
   for(const [k,step,name,lab] of [[1,3,"3단계 · 엉터리 선생님 (1)","틀린 이름표를 배운 AI"],[2,4,"4단계 · 엉터리 선생님 (2)","편식한 AI"]]){
     const a=T.filter(t=>t.k===k);if(a.length||done.has(step))h+=sec(step,name,a.length?a.map(t=>recTest(t,lab)).join(""):`<p class="note">아직 시험 결과가 없어요.</p>`);}
-  $("recBody").innerHTML=h||`<p class="note">아직 기록이 없어요.</p>`;
+  $("recBody").innerHTML=h?recSum()+`<p class="recmore">자세한 기록</p>`+h:`<p class="note">아직 기록이 없어요.</p>`;
   $("recOv").hidden=false;document.body.style.overflow="hidden";
   const f=focus!=null&&$("rec_"+focus);
   if(f){f.classList.add("focus");requestAnimationFrame(()=>f.scrollIntoView({block:"start"}));}else $("recOv").scrollTop=0;

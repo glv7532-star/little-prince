@@ -200,6 +200,7 @@ html,body{overscroll-behavior-y:contain}
 .rechead h2{font-family:var(--display);font-size:1.6rem;margin:0;line-height:1.1;flex:1}
 .rechead .btn{padding:8px 16px}
 .recsec{border-top:1px solid var(--line);padding:10px 8px 6px;border-radius:10px;scroll-margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.recsum{border:2px solid var(--accent);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}.recsum h3{font-family:var(--display);font-size:1.2rem;margin:0;line-height:1.25}.recsum ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}.recsum li{display:flex;flex-direction:column;gap:2px;font-size:1rem;line-height:1.5;word-break:keep-all}.recsum .q{font-weight:700;color:var(--muted);font-size:.9rem}.recsum .t2{color:var(--muted)}.recsum .y{color:var(--ok);font-weight:700}.recsum .n{color:var(--bad);font-weight:700}.recsum .tip{margin:0;font-size:.9rem;color:var(--muted);word-break:keep-all}.recmore{margin:8px 0 0;font-weight:700;color:var(--muted);font-size:.95rem}
 .recsec.focus{background:var(--accent-bg);border-top-color:transparent}
 .recsec h3{font-family:var(--display);font-size:1.25rem;margin:0;line-height:1.2}
 .recsec p{margin:0;font-size:.95rem}
@@ -781,6 +782,15 @@ function recHas(){return REC.games.length||REC.s3.length||REC.q||(G&&G.log.lengt
 function recSync(){$("recOpen").hidden=!recHas();}
 function recClear(){gameNo=0;REC.games=[];REC.s3=[];REC.q="";recClose();recSync();}
 function daysHTML(log){return `<ul>${log.map(r=>`<li>${r.day+1}일째: ${r.shown.map(m=>`<span class="${m.need?"need":""}">“${esc(m.t)}”${m.need?" (꼭 필요한 말)":""}</span>`).join(", ")}${r.hid?` · 숨긴 꼭 필요한 말 ${r.hid}개`:""}</li>`).join("")}</ul>`;}
+/* 워크북에 옮겨 적을 것(12-18 교사 생각): 겪은 결과만 워크북 칸 순서대로 맨 위에 보여 줘요. '까닭'을 묻는 칸은 넣지 않아요 */
+function recSum(){
+  const row=(q,a)=>`<li><span class="q">${q}</span><span>${a}</span></li>`,todo=`<span class="t2">이 단계를 마치면 여기에 나와요.</span>`;
+  const many=REC.games.length>1||REC.s3.length>1,pan=no=>many?(no?`${no}번째 판: `:"선생님 예시 판: "):"";
+  let s=row("[2단계] 허영쟁이 별이 맞이한 결말",REC.games.length?REC.games.map(g=>`${pan(g.no)}<b>${esc(g.t)}</b>`).join("<br>"):todo);
+  s+=row("[3단계] '내 휴대전화에도' 이야기",REC.s3.length?REC.s3.map(e=>`${pan(e.no)}내가 선택한 이야기 <b>${esc(String(e.name).replace(/^\S+\s/,""))}</b> · 결과 <b>${esc(String(e.tt).replace(/!$/,""))}</b>`).join("<br>"):todo);
+  s+=row("듣기 좋은 말만 보여 주는 추천 AI, 누구에게 좋은 것일까요?",REC.q?`내가 고른 답: <b>${esc(REC.q)}</b>`:todo);
+  return `<section class="recsum"><h3>워크북 17쪽 [활동 4]에 옮겨 적을 것</h3><ul>${s}</ul><p class="tip">'까닭'을 묻는 칸, 화면 비교, 설계 비교, 진짜 세상과 다른 점은 스스로 생각해서 써요.</p></section>`;
+}
 function recOpen(focus){
   const sec=(k,name,body)=>`<section class="recsec" id="rec_${k}"><h3>${name}</h3>${body}</section>`;
   const live=G&&G.log.length&&!REC.games.some(g=>g.no===gameNo)?{no:gameNo,live:true,log:logOf(G)}:null;
@@ -795,7 +805,7 @@ function recOpen(focus){
     `<p>추천 AI가 보여 준 댓글</p><ul>${e.shown.map(c=>`<li class="${c.need?"need":""}">${esc(c.who)}: “${esc(c.t)}”</li>`).join("")}</ul>`+
     `<p>내가 고친 곳: ${e.fixed.length?e.fixed.map(esc).join(", "):"없음"}</p><p>추천 AI가 숨긴 댓글 ${e.hid}개 · 내 추천 AI가 배운 방식: “${esc(e.how)}”</p></div>`).join("")+
     (REC.q?`<p>듣기 좋은 말만 보여 주는 추천 AI, 누구에게 좋을까? 내가 고른 답: <b>${esc(REC.q)}</b></p>`:""));
-  $("recBody").innerHTML=h||`<p class="note">아직 기록이 없어요.</p>`;
+  $("recBody").innerHTML=h?recSum()+`<p class="recmore">자세한 기록</p>`+h:`<p class="note">아직 기록이 없어요.</p>`;
   $("recOv").hidden=false;document.body.style.overflow="hidden";
   const f=focus!=null&&$("rec_"+focus);
   if(f){f.classList.add("focus");requestAnimationFrame(()=>f.scrollIntoView({block:"start"}));}else $("recOv").scrollTop=0;
