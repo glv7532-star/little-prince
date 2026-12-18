@@ -116,6 +116,7 @@ html,body{overscroll-behavior-y:contain}
 .rechead h2{font-family:var(--display);font-size:1.6rem;margin:0;line-height:1.1;flex:1}
 .rechead .btn{padding:8px 16px}
 .recsec{border-top:1px solid var(--line);padding:10px 8px 6px;border-radius:10px;scroll-margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.recsum{border:2px solid var(--accent);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}.recsum h3{font-family:var(--display);font-size:1.2rem;margin:0;line-height:1.25}.recsum ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}.recsum li{display:flex;flex-direction:column;gap:2px;font-size:1rem;line-height:1.5;word-break:keep-all}.recsum .q{font-weight:700;color:var(--muted);font-size:.9rem}.recsum .t2{color:var(--muted)}.recsum .y{color:var(--ok);font-weight:700}.recsum .n{color:var(--bad);font-weight:700}.recsum .tip{margin:0;font-size:.9rem;color:var(--muted);word-break:keep-all}.recmore{margin:8px 0 0;font-weight:700;color:var(--muted);font-size:.95rem}
 .recsec.focus{background:var(--accent-bg);border-top-color:transparent}
 .recsec h3{font-family:var(--display);font-size:1.25rem;margin:0;line-height:1.2}
 .recsec p{margin:0;font-size:.95rem;word-break:keep-all}
@@ -272,6 +273,15 @@ const recPct=i=>W&&W.tot>0?Math.round(W.ok[i]/W.tot*100)+"%":"-";
 const SNAME={light:"빛 센서 (밝기)",sound:"소리 센서 (소리 크기)",temp:"온도 센서 (따뜻한 정도)"},SWORD={light:"밝기가",sound:"소리가",temp:"온도가"};
 function recSync(){$("recOpen").hidden=!(REC.s1.length||REC.s2.before||REC.s2.after||REC.s3.before||REC.s3.final);}
 function recClear(){REC.s1=[];REC.s2={};REC.s3={};recClose();recSync();}
+/* 워크북에 옮겨 적을 것(12-18 교사 생각): 겪은 결과만 워크북 칸 순서대로 맨 위에 보여 줘요. '까닭'을 묻는 칸은 넣지 않아요 */
+function recSum(){
+  const row=(q,a)=>`<li><span class="q">${q}</span><span>${a}</span></li>`,todo=`<span class="t2">이 단계를 마치면 여기에 나와요.</span>`,W1={light:"밝기",sound:"소리",temp:"온도"};
+  const okd=REC.s1.filter(r=>r.ok),d=okd[okd.length-1];
+  let s=row("[1단계] 내가 설계한 가로등(2세대)",d?`감지 장치: <b>${SNAME[d.sensor].split(" (")[0]}</b><br>제어 장치: ( <b>${W1[d.sensor]}</b> )가 ( <b>${d.thr}</b> )보다 ${d.sensor==="sound"?"작으면":"낮으면"} 가로등을 켠다.`:REC.s1.length?`<span class="t2">아직 성공한 설계가 없어요.</span>`:todo);
+  s+=row("[2단계] 별이 빨라졌을 때",REC.s2.after?`제때 켠 비율: 1세대 <b>${REC.s2.after[0]}</b> · 2세대 <b>${REC.s2.after[1]}</b>`:todo);
+  s+=row("[3단계] 구름이 지나갈 때의 차이",REC.s3.cloud?`2세대는 <b>켜졌고</b>, 3세대는 <b>꺼진 채로</b> 있었어요.`:REC.s3.before||REC.s3.final?`<span class="t2">아직 낮에 구름이 지나가는 걸 못 봤어요.</span>`:todo);
+  return `<section class="recsum"><h3>워크북 19쪽 [활동 3]에 옮겨 적을 것</h3><ul>${s}</ul><p class="tip">'그 까닭'을 묻는 칸은 옮겨 적지 말고 스스로 생각해서 써요.</p></section>`;
+}
 function recOpen(focus){
   const sec=(k,name,body)=>`<section class="recsec" id="rec_${k}"><h3>${name}</h3>${body}</section>`,A=REC.s2,B=REC.s3;
   const g2=a=>`1세대 ${a[0]} · 2세대 ${a[1]}`,g3=a=>`1세대 ${a[0]} · 2세대 ${a[1]} · 3세대 ${a[2]}`;
@@ -282,7 +292,7 @@ function recOpen(focus){
     (B.cloud?`<p>낮에 구름이 지나갈 때: 2세대는 어두워졌다고 생각해서 켜졌고, 3세대는 아직 낮인 걸 알고 꺼진 채로 있었어요.</p>`:"")+
     (B.learned?`<p>별이 더 빨라진 뒤: 3세대는 하루 길이를 다시 재는 동안 빛 센서로 판단하다가, 새 길이를 배워서 스스로 일정을 바꿨어요.</p>`:"")+
     (B.final?`<p>마무리할 때: ${g3(B.final)}</p>`:""));
-  $("recBody").innerHTML=h||`<p class="note">아직 기록이 없어요.</p>`;
+  $("recBody").innerHTML=h?recSum()+`<p class="recmore">자세한 기록</p>`+h:`<p class="note">아직 기록이 없어요.</p>`;
   $("recOv").hidden=false;document.body.style.overflow="hidden";
   const f=focus!=null&&$("rec_"+focus);
   if(f){f.classList.add("focus");requestAnimationFrame(()=>f.scrollIntoView({block:"start"}));}else $("recOv").scrollTop=0;

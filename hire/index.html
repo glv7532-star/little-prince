@@ -242,6 +242,7 @@ html,body{overscroll-behavior-y:contain}
 .rechead h2{font-family:var(--display);font-size:1.6rem;margin:0;line-height:1.1;flex:1}
 .rechead .btn{padding:8px 16px}
 .recsec{border-top:1px solid var(--line);padding:10px 8px 6px;border-radius:10px;scroll-margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.recsum{border:2px solid var(--accent);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}.recsum h3{font-family:var(--display);font-size:1.2rem;margin:0;line-height:1.25}.recsum ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}.recsum li{display:flex;flex-direction:column;gap:2px;font-size:1rem;line-height:1.5;word-break:keep-all}.recsum .q{font-weight:700;color:var(--muted);font-size:.9rem}.recsum .t2{color:var(--muted)}.recsum .y{color:var(--ok);font-weight:700}.recsum .n{color:var(--bad);font-weight:700}.recsum .tip{margin:0;font-size:.9rem;color:var(--muted);word-break:keep-all}.recmore{margin:8px 0 0;font-weight:700;color:var(--muted);font-size:.95rem}
 .recsec.focus{background:var(--accent-bg);border-top-color:transparent}
 .recsec h3{font-family:var(--display);font-size:1.25rem;margin:0;line-height:1.2}
 .recsec p{margin:0;font-size:.95rem;word-break:keep-all}
@@ -723,6 +724,15 @@ const escR=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;
 function recHas(){return !!(REC.guess||REC.s1||REC.s2||REC.s3||Object.keys(REC.s4).length);}
 function recSync(){$("recOpen").hidden=!recHas();}
 function recClear(){REC.guess=null;REC.whyTries=[];REC.s1=REC.s2=REC.s3=null;REC.s4={};REC.s6a=REC.s6b="";recClose();recSync();}
+/* 워크북에 옮겨 적을 것(12-18 교사 생각): 겪은 결과만 워크북 칸 순서대로 맨 위에 보여 줘요. '까닭'을 묻는 칸은 넣지 않아요 */
+function recSum(){
+  const row=(q,a)=>`<li><span class="q">${q}</span><span>${a}</span></li>`,todo=`<span class="t2">이 단계를 마치면 여기에 나와요.</span>`;
+  let s=row("[1단계] 예전 면접관이 보고 뽑은 것",REC.s1?`<b>싹 구별 시험 · 싹 뽑기 실습 · 모자 색</b><br><span class="t2">예전 면접관은 시험 점수도 봤지만, 빨간 모자에게 훨씬 너그러웠어요.</span>`:todo);
+  s+=row("[3단계] 점수가 같은 빨간 모자와 파란 모자",REC.s3?`AI의 심사: <b>${escR(REC.s3.real)}</b>`+(REC.s3.r?`<br>새 지원자 20명: 빨간 모자 합격률 ${REC.s3.r[0]}% · 파란 모자 ${REC.s3.r[1]}%`:""):todo);
+  const M=["more","blind","fair"].filter(k=>REC.s4[k]);
+  s+=row("[4단계] 편견을 줄이는 세 방법",M.length?M.map(k=>`${MNAME[k]}: <span class="${REC.s4[k].worked?"y":"n"}">${REC.s4[k].worked?"효과 있음":"효과 없음"}</span>`).join("<br>")+(M.length<3?`<br><span class="t2">아직 해 보지 않은 방법이 ${3-M.length}가지 있어요.</span>`:""):todo);
+  return `<section class="recsum"><h3>워크북 31쪽 [활동 2]에 옮겨 적을 것</h3><ul>${s}</ul><p class="tip">'까닭'을 묻는 칸은 옮겨 적지 말고 스스로 생각해서 써요.</p></section>`;
+}
 function recOpen(focus){
   const sec=(k,name,body)=>`<section class="recsec" id="rec_${k}"><h3>${name}</h3>${body}</section>`,rr=r=>`빨간 모자 합격률 ${r[0]}% · 파란 모자 ${r[1]}%`;
   let h="";
@@ -736,7 +746,7 @@ function recOpen(focus){
   if(M.length)h+=sec(4,"4단계 · 편견 줄이기",M.map(k=>{const e=REC.s4[k];return `<div class="rect"><b class="t">${MNAME[k]}</b><p>내 예상: ${e.pick} → 실제: <span class="${e.worked?"ok":"no"}">${e.worked?"효과 있음":"효과 없음"}</span></p><p>다시 공부한 기록 ${e.n}개 · 나뉜 쌍 ${e.split} / 10 · ${rr(e.r)}</p><p>다시 공부한 AI의 생각 노트</p><div class="bars">${barsHTML(e.m)}</div></div>`;}).join("")+
     (M.length<3?`<p class="note">아직 해 보지 않은 방법이 ${3-M.length}가지 있어요.</p>`:""));
   if(REC.s6a)h+=sec(6,"더 해 보기 · 숨은 단서",`<p>${escR(REC.s6a)}</p>`+(REC.s6b?`<p>${escR(REC.s6b)}</p>`:""));
-  $("recBody").innerHTML=h||`<p class="note">아직 기록이 없어요.</p>`;
+  $("recBody").innerHTML=h?recSum()+`<p class="recmore">자세한 기록</p>`+h:`<p class="note">아직 기록이 없어요.</p>`;
   $("recOv").hidden=false;document.body.style.overflow="hidden";
   const f=focus!=null&&$("rec_"+focus);
   if(f){f.classList.add("focus");requestAnimationFrame(()=>f.scrollIntoView({block:"start"}));}else $("recOv").scrollTop=0;

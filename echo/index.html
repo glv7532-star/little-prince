@@ -187,6 +187,7 @@ details.kept ul{margin:8px 0 0;padding-left:1.1em;font-size:.92rem;display:flex;
 .rechead h2{font-family:var(--display);font-size:1.6rem;margin:0;line-height:1.1;flex:1}
 .rechead .btn{padding:8px 16px}
 .recsec{border-top:1px solid var(--line);padding:10px 8px 6px;border-radius:10px;scroll-margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.recsum{border:2px solid var(--accent);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}.recsum h3{font-family:var(--display);font-size:1.2rem;margin:0;line-height:1.25}.recsum ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}.recsum li{display:flex;flex-direction:column;gap:2px;font-size:1rem;line-height:1.5;word-break:keep-all}.recsum .q{font-weight:700;color:var(--muted);font-size:.9rem}.recsum .t2{color:var(--muted)}.recsum .y{color:var(--ok);font-weight:700}.recsum .n{color:var(--bad);font-weight:700}.recsum .tip{margin:0;font-size:.9rem;color:var(--muted);word-break:keep-all}.recmore{margin:8px 0 0;font-weight:700;color:var(--muted);font-size:.95rem}
 .recsec.focus{background:var(--accent-bg);border-top-color:transparent}
 .recsec h3{font-family:var(--display);font-size:1.25rem;margin:0;line-height:1.2}
 .recsec p{margin:0;font-size:.95rem;word-break:keep-all}
@@ -638,6 +639,12 @@ function recSync(){$("recOpen").hidden=!recHas();}
 function decHTML(x){if(x.fixing)return `<span class="dk">✏️ 고쳐 쓰는 중</span>`;if(x.fixed)return `<span class="dk keep">✏️ 고쳐 쓰기</span> → 「${esc(textOf(x))}」`;
   return x.dec==="keep"?`<span class="dk keep">두기</span>`:x.dec==="del"?`<span class="dk del">지우기</span>`:x.dec==="auto"?`<span class="dk del">🧽 자동 지우개가 지움</span>`:`<span class="dk">아직 안 고름</span>`;}
 const srcTxt=x=>x.src==="echo"?"메아리를 듣고 올린 글":x.src==="twist"?"메아리를 듣고 올린 글 · 내 모자 이야기":x.src==="evade"?"지우개를 피해 올린 글":"";
+/* 워크북에 옮겨 적을 것(12-18 교사 생각): 겪은 결과만 워크북 칸 순서대로 맨 위에 보여 줘요. '까닭'을 묻는 칸은 넣지 않아요 */
+function recSum(){
+  const e=cur===3&&ending?ENDS[ending][0]:"";
+  const a=e?`<b>${esc(e)}</b>`+(ending==="none"?`<br><span class="t2">워크북 보기에 없는 결말이에요. 보기 옆에 그대로 써요.</span>`:""):`<span class="t2">프로그램을 끝까지 하면 여기에 나와요.</span>`;
+  return `<section class="recsum"><h3>워크북 35쪽 [활동 3]에 옮겨 적을 것</h3><ul><li><span class="q">내가 맞이한 결말</span><span>${a}</span></li></ul><p class="tip">결말이 나온 까닭과 글의 종류별 표는 3단계 화면의 '나의 관리 기록'을 보고 스스로 생각해서 써요.</p></section>`;
+}
 function recOpen(focus){
   const sec=(k,name,body)=>`<section class="recsec" id="rec_${k}"><h3>${name}</h3>${body}</section>`;
   let h="";
@@ -649,7 +656,7 @@ function recOpen(focus){
         (E?`<p>그날 밤 메아리 AI가 돌려준 메아리</p>`+(E.length?`<ul>${E.map(e=>`<li>“${esc(e.text)}”${e.twist?` <span class="sm">(내 모자 이야기)</span>`:e.isNew?` <span class="sm">(새로 만든 말)</span>`:""}</li>`).join("")}</ul>`:`<p class="sm">"……" 게시판에 남은 글이 없어서 배운 말이 없어요.</p>`):"")+`</div>`;}
     h+=sec(2,"2단계 · 게시판 관리하기",d2);}
   if(cur===3&&ending)h+=sec(3,"3단계 · 나의 메아리",`<p>나의 결말: <b>${esc(ENDS[ending][0])}</b></p><p class="sm">결말이 나온 까닭과 나의 관리 기록은 3단계 화면에서 볼 수 있어요.</p>`);
-  $("recBody").innerHTML=h||`<p class="note">아직 기록이 없어요.</p>`;
+  $("recBody").innerHTML=h?recSum()+`<p class="recmore">자세한 기록</p>`+h:`<p class="note">아직 기록이 없어요.</p>`;
   $("recOv").hidden=false;document.body.style.overflow="hidden";
   const f=focus!=null&&$("rec_"+focus);
   if(f){f.classList.add("focus");requestAnimationFrame(()=>f.scrollIntoView({block:"start"}));}else $("recOv").scrollTop=0;
