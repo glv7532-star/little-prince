@@ -349,12 +349,12 @@ function show(n){curStep=n;
 /* 칸 그리드: 누르거나 끌어서 칠하기 */
 function makeGrid(el,n,cells,getColor,onChange,can=()=>true,rows=n){
   el.innerHTML="";for(let i=0;i<n*rows;i++){const c=document.createElement("i");c.dataset.i=i;el.appendChild(c);}
-  let painting=false,val=null;
+  let painting=null,val=null; /* 칠하는 손가락 하나만 따라가요(다른 손가락이 닿아도 무시) */
   const paint=t=>{if(!t||t.parentNode!==el)return;const i=+t.dataset.i;if(cells[i]!==val){cells[i]=val;onChange(i);}};
-  el.addEventListener("pointerdown",e=>{const t=e.target;if(t.parentNode!==el||!can())return;e.preventDefault();painting=true;const i=+t.dataset.i;const want=getColor();val=(want===1&&!el.classList.contains("color"))?(cells[i]?0:1):want;paint(t);});
-  el.addEventListener("pointermove",e=>{if(!painting)return;paint(document.elementFromPoint(e.clientX,e.clientY));});
-  window.addEventListener("pointerup",()=>{painting=false;});
-  window.addEventListener("pointercancel",()=>{painting=false;});
+  el.addEventListener("pointerdown",e=>{const t=e.target;if(t.parentNode!==el||!can())return;e.preventDefault();if(painting!==null)return;painting=e.pointerId;const i=+t.dataset.i;const want=getColor();val=(want===1&&!el.classList.contains("color"))?(cells[i]?0:1):want;paint(t);});
+  el.addEventListener("pointermove",e=>{if(painting===null||e.pointerId!==painting)return;paint(document.elementFromPoint(e.clientX,e.clientY));});
+  window.addEventListener("pointerup",e=>{if(e.pointerId===painting)painting=null;});
+  window.addEventListener("pointercancel",e=>{if(e.pointerId===painting)painting=null;});
 }
 function render(el,cells){[...el.children].forEach((c,i)=>{c.className=cells[i]?"v"+cells[i]:"";});}
 function codeHTML(cells,n,colored,rows=n){let s="";for(let r=0;r<rows;r++){s+=cells.slice(r*n,r*n+n).map(v=>`<span class="${v?(colored?"k"+v:"d1"):""}">${v}</span>`).join("")+(r<rows-1?"\n":"");}return s;}

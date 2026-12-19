@@ -751,7 +751,9 @@ function putCur(box){if(!queue.length)return;place[queue[0]]=box;renderCards();}
 /* 끌어다 놓기: 위쪽 카드 한 장만 끌 수 있어요 */
 let drag=null,justDragged=false;
 function dropTarget(x,y){const el=document.elementFromPoint(x,y);return el?el.closest("#prin .pbox"):null;}
-$("curCard").addEventListener("pointerdown",e=>{const c=e.target.closest(".rc");if(!c)return;drag={el:c,x:e.clientX,y:e.clientY,on:false,id:e.pointerId};});
+$("curCard").addEventListener("pointerdown",e=>{const c=e.target.closest(".rc");if(!c||drag)return; /* 다른 손가락이 이미 카드를 끌고 있으면 무시해요 */
+  try{if(e.target.hasPointerCapture&&e.target.hasPointerCapture(e.pointerId))e.target.releasePointerCapture(e.pointerId);}catch(_){}
+  drag={el:c,x:e.clientX,y:e.clientY,on:false,id:e.pointerId};});
 window.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;
   if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;drag.on=true;const r=drag.el.getBoundingClientRect();
     drag.dx=drag.x-r.left;drag.dy=drag.y-r.top;drag.g=drag.el.cloneNode(true);drag.g.classList.add("ghost");drag.g.style.width=r.width+"px";document.body.appendChild(drag.g);drag.el.classList.add("dragging");}
@@ -760,7 +762,7 @@ window.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return
 function endDrag(e){if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(!d.on)return;
   const t=dropTarget(e.clientX,e.clientY);d.g.remove();document.querySelectorAll(".pbox.over").forEach(b=>b.classList.remove("over"));
   justDragged=true;setTimeout(()=>{justDragged=false;},50);if(t)putCur(t.dataset.k);else renderCards();}
-window.addEventListener("pointerup",endDrag);window.addEventListener("pointercancel",e=>{if(drag&&drag.on){drag.g.remove();document.querySelectorAll(".pbox.over").forEach(b=>b.classList.remove("over"));renderCards();}drag=null;});
+window.addEventListener("pointerup",endDrag);window.addEventListener("pointercancel",e=>{if(!drag||e.pointerId!==drag.id)return;if(drag.on){drag.g.remove();document.querySelectorAll(".pbox.over").forEach(b=>b.classList.remove("over"));renderCards();}drag=null;});
 $("prin").addEventListener("click",e=>{if(justDragged)return;const ch=e.target.closest(".chip .x");if(ch){const k=ch.dataset.r;delete place[k];queue.unshift(k);renderCards();return;}
   const bx=e.target.closest(".pbox");if(bx)putCur(bx.dataset.k);});
 const SAMPLE={cmd:"p",sprout:"t",bloom:"h",thorn:"h",fence:"h",ask:"t"},PNAME={h:"인간의 존엄성",p:"사회의 공공선",t:"기술의 합목적성"},PWHY={h:"소중한 생명을 해치지 않으려고",p:"별 전체를 지키려고",t:"목적에 맞게, 사람이 살피며 쓰려고"};
