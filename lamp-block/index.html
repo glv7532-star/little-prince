@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>저절로 켜지는 가로등 · 블록 코딩 시험판</title>
+<meta name="copyright" content="© 2026 김지훈. All rights reserved.">
+<!-- 어린 왕자와 일곱 번째 별 | 기획·차시 재구성·제작: 서울강빛초등학교 교사 김지훈 | © 2026 김지훈. 무단 복제·수정·배포 금지. -->
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap">
+<style>
+/* Layout: one column like a notebook page; step strip on top, the drawing grid with its number code beside it (stacked on narrow screens). */
+:root{
+  --bg:#efe8d8; --paper:#fbf7ee; --ink:#2f3a2c; --muted:#6c7462; --line:#d8ceb6;
+  --accent:#2d5d7b; --accent-bg:#dde8ef; --ok:#2f7a3d; --bad:#b23a48; --cell:#ffffff; --on:#2f3a2c;
+  --c1:#f2c94c; --c2:#8a5a2b; --c3:#4f9a45; --c4:#d64550;
+  --display:"Gaegu","Gowun Dodum",cursive; --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141b26; --paper:#1f2836; --ink:#ece6d6; --muted:#a3a99c; --line:#334156;
+  --accent:#8cc0e0; --accent-bg:#1e3446; --ok:#7fd08c; --bad:#f08b97; --cell:#2a3546; --on:#ece6d6;
+  --c1:#f2c94c; --c2:#c08a52; --c3:#6fb35b; --c4:#f07c86; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141b26; --paper:#1f2836; --ink:#ece6d6; --muted:#a3a99c; --line:#334156;
+  --accent:#8cc0e0; --accent-bg:#1e3446; --ok:#7fd08c; --bad:#f08b97; --cell:#2a3546; --on:#ece6d6;
+  --c1:#f2c94c; --c2:#c08a52; --c3:#6fb35b; --c4:#f07c86; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font-family:var(--display);font-weight:700;font-size:2.1rem;line-height:1.1;margin:0}
+.lead{margin:4px 0 0;color:var(--muted);font-size:.95rem}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.stepi{font-size:.9rem;padding:8px 6px;border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:8px;text-align:center;word-break:keep-all;line-height:1.25}
+.stepi b{font-family:var(--display);font-size:1.15rem;display:block;line-height:1}
+.stepi[aria-current="step"]{border-color:var(--accent);background:var(--accent-bg);color:var(--ink)}
+.stepi.done{color:var(--ink)} .stepi.done b::after{content:" \2713";font-size:.9rem;color:var(--ok)}
+@media (max-width:480px){.stepi{font-size:.78rem;padding:7px 3px}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.card h2{font-family:var(--display);font-size:1.5rem;margin:0;line-height:1.2}
+.note{margin:0;color:var(--muted);font-size:.92rem}
+.btn{font:inherit;font-size:1rem;padding:12px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.link:focus-visible,.topic:focus-visible,.sw:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row .btn{flex:1 1 160px}
+.toast{min-height:1.4em;margin:0;font-size:.95rem;color:var(--accent)}
+.toast.bad{color:var(--bad)} .toast.ok{color:var(--ok)}
+.topics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media (max-width:560px){.topics{grid-template-columns:1fr 1fr}}
+.topic{font:inherit;padding:12px 8px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;font-family:var(--display);font-size:1.2rem;line-height:1.2;word-break:keep-all}
+.topic[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-bg)}
+.ask{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+/* 질문 먼저(12월 16일 교사 제안): 단계마다 활동 전에 그 단계의 워크북 질문 하나만 보여 주고, 활동 중에는 위쪽 띠로 계속 보여 줘요 */
+.qgate .qlbl{margin:0;color:var(--muted);font-size:.95rem}
+.qgate .qbig{margin:0;padding:16px 18px;border-radius:12px;background:var(--accent-bg);border-left:6px solid var(--accent);font-family:var(--display);font-size:1.3rem;line-height:1.5;word-break:keep-all}
+.qgate .btn{align-self:stretch;padding:14px;font-size:1.05rem}
+.qband{margin:0;padding:8px 12px;border-radius:10px;background:var(--accent-bg);border-left:4px solid var(--accent);font-size:.95rem;line-height:1.5;word-break:keep-all}
+.qband b{color:var(--accent);margin-right:6px}
+.tbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border:1.5px dashed var(--accent);border-radius:10px;font-size:.85rem;color:var(--muted)}
+.tbar button{font:inherit;font-size:.85rem;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.tbar .tbar-home{margin-left:auto;font:inherit;font-size:.85rem;padding:5px 12px;border-radius:8px;border:1.5px solid var(--accent);background:var(--accent);color:var(--paper);text-decoration:none;white-space:nowrap}
+.card h3{font-family:var(--display);font-size:1.3rem;margin:4px 0 0;line-height:1.2}
+.link{background:none;border:none;color:var(--muted);text-decoration:underline;font:inherit;font-size:.88rem;cursor:pointer;padding:0;align-self:flex-start}
+.scwrap{position:relative}
+.bubble{position:absolute;top:4%;max-width:min(260px,46%);background:#fffdf6;color:#2f3a2c;border:1.5px solid #6c7462;border-radius:12px;padding:6px 10px;font-size:.85rem;line-height:1.4;word-break:keep-all;pointer-events:none}
+.bubble::before{content:"";position:absolute;left:16px;bottom:-12px;border-top:12px solid #6c7462;border-right:12px solid transparent}
+.bubble::after{content:"";position:absolute;left:17.5px;bottom:-8px;border-top:9.5px solid #fffdf6;border-right:9.5px solid transparent}
+.bubble{visibility:hidden}.bubble.on{visibility:visible}
+@media (max-width:480px){.bubble{display:none}.bubble.on{display:block}}
+@media (max-width:480px){.bubble{position:static;max-width:none;margin-top:6px;font-size:.8rem}.bubble::before,.bubble::after{display:none}.bubble::before{content:"가로등 켜는 사람: ";font-weight:700}}
+.scene{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block}
+.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.parts{grid-template-columns:1fr}}
+.part{border:1.5px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.part h3{margin:0;font-family:var(--display);font-size:1.25rem;line-height:1.1}
+.part h3 small{display:block;font-family:var(--body);font-size:.8rem;color:var(--muted);font-weight:400;margin-top:2px}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{font:inherit;text-align:left;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-bg)}
+.rule{font-size:.95rem;line-height:1.5}
+.rule b{font-family:var(--display);font-size:1.4rem;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.meter{background:var(--bg);border-radius:10px;padding:8px 12px}
+.meter span{display:block;font-size:.8rem;color:var(--muted)}
+.meter b{font-family:var(--display);font-size:1.5rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.meter b.bad{color:var(--bad)} .meter b.ok{color:var(--ok)}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+@media (max-width:620px){.scores{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}.sc{padding:6px 8px}.sc span{font-size:.72rem;line-height:1.3}.sc b{font-size:1.3rem}.scores .sc i{display:none}.scores .sc i#s3cState{display:block;font-size:.68rem;line-height:1.3}.scores .sc span{font-size:.72rem;line-height:1.3}.scores .sc b{font-size:1.3rem}
+  .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.opt{font-size:.82rem;padding:8px 6px;text-align:center;word-break:keep-all}}
+.sc{border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg)}
+.sc span{display:block;font-size:.85rem}
+.sc b{font-family:var(--display);font-size:1.7rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.sc i{display:block;font-style:normal;font-size:.8rem;color:var(--muted);min-height:1.2em}
+.sc.g1{border-color:#b8860b}.sc.g2{border-color:var(--accent)}.sc.g3{border-color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:400;white-space:nowrap}
+.tablebox{overflow-x:auto}
+td:first-child,th:first-child{white-space:nowrap}
+.closing{margin:0;padding:14px 16px;border-radius:12px;background:var(--accent-bg);font-family:var(--display);font-size:1.4rem;line-height:1.4;text-align:center;word-break:keep-all}
+.quote{margin:0;padding:12px 14px;border-left:4px solid var(--accent);background:var(--bg);border-radius:0;font-size:.98rem}
+html,body{overscroll-behavior-y:contain}
+/* 내 기록 보기: 지난 단계에서 한 것을 다시 보기만 하는 창 */
+.stepi.done:not([aria-current]){cursor:pointer;border-color:var(--ok)}
+.recbtn{align-self:flex-end;font:inherit;font-size:.92rem;padding:7px 14px;border-radius:999px;border:1.5px solid var(--accent);background:var(--paper);color:var(--accent);cursor:pointer}
+.recbtn:focus-visible,.stepi:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.recov{position:fixed;inset:0;background:rgba(20,24,30,.5);display:flex;align-items:flex-start;justify-content:center;padding:24px 14px;z-index:50;overflow-y:auto;overscroll-behavior:contain}
+.recpanel{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:620px;width:100%;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.rechead{display:flex;align-items:center;gap:10px}
+.rechead h2{font-family:var(--display);font-size:1.6rem;margin:0;line-height:1.1;flex:1}
+.rechead .btn{padding:8px 16px}
+.recsec{border-top:1px solid var(--line);padding:10px 8px 6px;border-radius:10px;scroll-margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.recsum{border:2px solid var(--accent);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}.recsum h3{font-family:var(--display);font-size:1.2rem;margin:0;line-height:1.25}.recsum ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}.recsum li{display:flex;flex-direction:column;gap:2px;font-size:1rem;line-height:1.5;word-break:keep-all}.recsum .q{font-weight:700;color:var(--muted);font-size:.9rem}.recsum .t2{color:var(--muted)}.recsum .y{color:var(--ok);font-weight:700}.recsum .n{color:var(--bad);font-weight:700}.recsum .tip{margin:0;font-size:.9rem;color:var(--muted);word-break:keep-all}.recmore{margin:8px 0 0;font-weight:700;color:var(--muted);font-size:.95rem}
+.recsec.focus{background:var(--accent-bg);border-top-color:transparent}
+.recsec h3{font-family:var(--display);font-size:1.25rem;margin:0;line-height:1.2}
+.recsec p{margin:0;font-size:.95rem;word-break:keep-all}
+.recsec ul{margin:0;padding-left:1.2em;font-size:.95rem;word-break:keep-all}
+.recsec .ok{color:var(--ok)}.recsec .no{color:var(--bad)}
+/* ===== 블록 코딩(엔트리풍) 시험판 ===== */
+h1 .trial{font-family:var(--body);font-size:.8rem;font-weight:400;color:var(--paper);background:var(--accent);border-radius:999px;padding:2px 10px;vertical-align:middle}
+.ide{display:grid;grid-template-columns:70px minmax(160px,220px) minmax(0,1fr);border:1.5px solid #cfd6e2;border-radius:12px;overflow:hidden;background:#fff;color:#3a4250;min-height:320px}
+.cats{background:#eef1f6;border-right:1px solid #dbe1ea;display:flex;flex-direction:column}
+.cat{font:inherit;font-size:.78rem;border:0;background:none;padding:10px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#5b6474;cursor:pointer;line-height:1.1}
+.cat i{width:24px;height:24px;border-radius:50%;display:block;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.cat[aria-pressed="true"]{background:#fff;color:#222b38;font-weight:700}
+.pal{background:#f8f9fc;border-right:1px solid #dbe1ea;padding:12px 10px;display:flex;flex-direction:column;gap:12px;align-items:flex-start;overflow:auto}
+.pal .ptitle{font-size:.8rem;color:#7a8394;margin:0}
+.palitem{display:inline-flex;touch-action:none}
+.ws{position:relative;background-color:#f7f9fd;background-image:radial-gradient(#d9dfea 1.2px,transparent 1.2px);background-size:18px 18px;padding:16px 14px 40px;overflow:auto;min-height:320px;touch-action:pan-y}
+.ws .wshint{position:absolute;right:10px;bottom:8px;font-size:.78rem;color:#8a93a3;margin:0;pointer-events:none}
+.ws.locked{opacity:.6}
+.ws.locked::after{content:"프로그램이 실행 중이에요";position:absolute;top:8px;right:10px;font-size:.8rem;background:#fff;border:1px solid #cfd6e2;border-radius:8px;padding:2px 8px;color:#556}
+.stack{display:flex;flex-direction:column;align-items:flex-start}
+.dz{height:5px;min-width:150px;width:100%;border-radius:4px;transition:height .1s}
+.ws.dragging .dz{height:16px;outline:1.5px dashed #c6cedb;outline-offset:-3px;margin:1px 0}
+.dz.hot,.slot.hot{background:#ffd54a!important;outline:2px solid #e0a800!important}
+.blk{--c:#19baea;--d:#0f97c4;display:inline-flex;align-items:center;gap:6px;background:var(--c);color:#fff;font-family:var(--body);font-weight:700;font-size:.92rem;line-height:1.2;border-radius:6px;padding:8px 11px;border-bottom:3px solid var(--d);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;white-space:nowrap;position:relative}
+.blk.stmt::before{content:"";position:absolute;left:14px;top:0;width:16px;height:5px;background:rgba(0,0,0,.16);border-radius:0 0 4px 4px}
+.blk .ic{font-size:.95rem;opacity:.95}
+.start{--c:#00b400;--d:#008a00}
+.blk.hat{border-radius:18px 18px 6px 6px;padding-top:11px}
+.blk.hat::before{display:none}
+.flow{--c:#19baea;--d:#0f94c0}
+.judge{--c:#7d84f2;--d:#5c62d4}
+.hw{--c:#00b6b1;--d:#008f8b}
+.data{--c:#ff9e20;--d:#d98010}
+.cblk{--c:#19baea;--d:#0f94c0;display:inline-flex;flex-direction:column;align-items:stretch;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.cblk>.hd,.cblk>.md{background:var(--c);border-bottom:3px solid var(--d);color:#fff;font-weight:700;font-size:.92rem;padding:8px 11px;display:flex;align-items:center;gap:6px;white-space:nowrap;position:relative}
+.cblk>.hd{border-radius:6px 6px 6px 0}
+.cblk>.hd::before{content:"";position:absolute;left:14px;top:0;width:16px;height:5px;background:rgba(0,0,0,.16);border-radius:0 0 4px 4px}
+.cblk>.md{border-radius:0 6px 6px 0}
+.cblk>.mouth{border-left:18px solid var(--c);padding:3px 0 3px 4px;min-height:30px;min-width:150px}
+.cblk>.ft{background:var(--c);border-bottom:3px solid var(--d);height:16px;width:70px;border-radius:0 6px 6px 6px}
+.blk.bool{clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%);padding:7px 18px;border-bottom:0;box-shadow:inset 0 -3px 0 var(--d)}
+.blk.val{border-radius:16px;padding:6px 12px;border-bottom:0;box-shadow:inset 0 -3px 0 var(--d)}
+.slot{display:inline-block;vertical-align:middle;background:rgba(255,255,255,.45)}
+.slot.bool{min-width:64px;height:26px;clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 50%,calc(100% - 11px) 100%,11px 100%,0 50%)}
+.slot.val{min-width:60px;height:24px;border-radius:12px}
+.blk input.num,.blk select.op{font:inherit;font-weight:700;font-size:.92rem;border:0;border-radius:12px;padding:2px 6px;background:#fff;color:#333;text-align:center;width:52px;touch-action:manipulation}
+.blk select.op{width:auto;-webkit-appearance:none;appearance:none;padding:2px 10px;background:rgba(255,255,255,.9)}
+.blk input.num:disabled,.blk select.op:disabled{opacity:1;color:#333}
+.ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:200;opacity:.92;filter:drop-shadow(0 6px 10px rgba(0,0,0,.28))}
+.legend{margin:0;font-size:.9rem;line-height:1.9;color:var(--muted);word-break:keep-all}
+.legend .lg{display:inline-block;color:#fff;font-weight:700;font-size:.8rem;border-radius:6px;padding:0 8px;margin-right:4px;line-height:1.7}
+.lg.hw{background:#00b6b1}.lg.flow{background:#19baea}.lg.judge{background:#7d84f2}.lg.start{background:#00b400}
+@media (max-width:640px){.ide{grid-template-columns:60px minmax(0,1fr)}.ws{grid-column:1/-1;border-top:1px solid #dbe1ea}.blk,.cblk>.hd,.cblk>.md{font-size:.85rem}}
+.codes{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.codes summary{cursor:pointer;font-weight:700}
+.codegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:10px}
+.codecard{background:#fff;color:#3a4250;border:1px solid #cfd6e2;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;overflow-x:auto}
+.codecard>b{font-size:.92rem}
+.codecard .memo{background:#fff8e1;border:1px dashed #d9b75a;border-radius:8px;padding:10px;font-family:var(--display);font-size:1.15rem;line-height:1.4;color:#5a4520}
+.codecard p{margin:0;font-size:.85rem;color:#5b6474;word-break:keep-all}
+.codeview .blk,.codeview .cblk{cursor:default}
+.codeview .blk,.codeview .cblk>.hd,.codeview .cblk>.md{font-size:.76rem;padding:6px 8px;white-space:normal;word-break:keep-all}
+.codeview .blk.bool{padding:6px 14px;max-width:200px}
+.codeview .cblk>.mouth{min-width:40px;border-left-width:12px;padding-left:3px}
+.codeview .cblk>.ft{width:44px;height:12px}
+.codeview .blk input.num,.codeview .blk select.op{font-size:.76rem;width:36px;padding:1px 4px}
+.codeview .slot.val{min-width:40px}
+</style>
+<script src="../teacher-lock.js"></script>
+<script src="../open-dates.js"></script>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="tbar" id="tbar" hidden><b>선생님 바로가기</b><button data-j="1">1단계</button><button data-j="2">2단계</button><button data-j="3">3단계</button><button data-j="4">마무리</button><a class="tbar-home" href="https://glv7532-star.github.io/little-prince/?teacher">차시 목록으로</a></div>
+  <header>
+    <h1>저절로 켜지는 가로등 <small class="trial">블록 코딩 시험판</small></h1>
+    <p class="lead">가로등 켜는 사람은 "명령이야"라며 1분마다 불을 켜고 꺼요. 별이 점점 빨리 도는데 명령은 그대로라서 쉴 틈이 없지요. 이 일을 대신할 가로등을 만들어 볼까요?</p>
+  </header>
+
+  <nav class="steps" aria-label="단계">
+    <div class="stepi" id="tab1" aria-current="step"><b>1</b>가로등 설계하기</div>
+    <div class="stepi" id="tab2"><b>2</b>별이 빨라진다</div>
+    <div class="stepi" id="tab3"><b>3</b>스스로 배우는 가로등</div>
+    <div class="stepi" id="tab4"><b>4</b>마무리</div>
+  </nav>
+  <button class="recbtn" id="recOpen" hidden>📋 내 기록 보기</button>
+
+  <!-- 1단계 -->
+  <!-- 질문 먼저: 질문이 있는 단계에 처음 들어갈 때 이 화면이 먼저 나와요 -->
+  <section class="card qgate" id="qgate" hidden>
+    <h2 id="qgTitle"></h2>
+    <p class="qlbl" id="qgLbl"></p>
+    <p class="qbig" id="qgText"></p>
+    <button class="btn primary" id="qGo">질문을 읽었어요. 시작하기</button>
+  </section>
+  <p class="qband" id="qband" hidden><b>생각할 질문</b><span id="qbandT"></span></p>
+  <section class="card" id="step1">
+    <h2>블록으로 내 자동 가로등을 만들어요</h2>
+    <p class="note">로봇은 감지 장치(눈, 귀)로 알아채고, 제어 장치(뇌)로 판단하고, 구동 장치(팔다리)로 움직여요. 왼쪽에서 블록을 끌어다 오른쪽 조립 공간에 맞춰 붙인 다음 '▶ 시작하기'를 눌러 사흘 동안 가로등이 제때 켜지는지 확인해요.</p>
+    <div class="ide" id="ide">
+      <div class="cats" id="cats" role="group" aria-label="블록 꾸러미"></div>
+      <div class="pal" id="pal"></div>
+      <div class="ws" id="ws" aria-label="블록 조립 공간"></div>
+    </div>
+    <p class="legend"><span class="lg hw">센서 값</span>감지 장치 · <span class="lg flow">만약</span><span class="lg judge">비교</span>제어 장치(언제 켤까?) · <span class="lg hw">전구 켜기·끄기</span>구동 장치 · 블록을 꾸러미 쪽으로 다시 끌어 놓으면 지워져요.</p>
+    <svg class="scene" id="sc1" viewBox="0 0 640 230" role="img" aria-label="가로등이 있는 작은 별"></svg>
+    <div class="meters">
+      <div class="meter"><span id="m1Label">센서 값</span><b id="m1Val">-</b></div>
+      <div class="meter"><span>가로등</span><b id="m1Lamp">-</b></div>
+      <div class="meter"><span>제때 켠 시간</span><b id="m1Score">-</b></div>
+      <div class="meter"><span>지난 날</span><b id="m1Day">0 / 3</b></div>
+    </div>
+    <p class="note">'가로등' 칸이 <b style="color:var(--ok)">초록색</b>이면 제때 켜지거나 꺼진 거예요. <b style="color:var(--bad)">빨간색</b>이면 켜지 말아야 할 때 켜졌거나, 켜야 할 때 꺼진 거예요.</p>
+    <div class="row">
+      <button class="btn primary" id="run1">▶ 시작하기</button>
+      <button class="btn" id="fast1" disabled>빠르게 (2배)</button>
+      <button class="btn" id="next1" disabled>다음 단계로</button>
+    </div>
+    <p class="toast" id="toast1" role="status"></p>
+  </section>
+
+  <!-- 2단계 -->
+  <section class="card" id="step2" hidden>
+    <h2>별이 빨라지면 어떻게 될까?</h2>
+    <p class="note">왼쪽은 '해가 지면 켜고, 해가 뜨면 꺼라'라는 명령을 그대로 지키는 가로등 켜는 사람(1세대), 오른쪽은 내가 설계한 자동 가로등(2세대)이에요. 하루가 두어 번 지나는 것을 본 다음 '별이 빨라진다'를 눌러 보세요.</p>
+    <div class="scwrap"><svg class="scene" id="sc2" viewBox="0 0 640 230" role="img" aria-label="두 가로등이 있는 작은 별"></svg><div class="bubble" id="bub2">아, 힘들어… 하지만 명령이니 어쩔 수 없지…</div></div>
+    <div class="scores">
+      <div class="sc g1"><span>1세대: 가로등 켜는 사람</span><b id="s2a">-</b><i>명령대로 해가 지면 켜고 해가 뜨면 꺼요</i></div>
+      <div class="sc g2"><span>2세대: 내 자동 가로등</span><b id="s2b">-</b><i>빛을 감지해서 켜요</i></div>
+    </div>
+    <div class="row">
+      <button class="btn" id="fast2">별이 빨라진다</button>
+      <button class="btn primary" id="next2" disabled>다음 단계로</button>
+    </div>
+    <p class="note" id="hint2"></p>
+    <details class="codes" open><summary>두 가로등의 코드 살펴보기</summary><div class="codegrid" id="codes2"></div></details>
+    <p class="toast" id="toast2" role="status"></p>
+  </section>
+
+  <!-- 3단계 -->
+  <section class="card" id="step3" hidden>
+    <h2>스스로 배우는 3세대 가로등</h2>
+    <p class="note">3세대 가로등은 날마다 하루의 길이를 재어서 배워요. '구름이 지나간다'와 '별이 더 빨라진다'를 눌러 세 가로등을 비교해 보세요.</p>
+    <div class="scwrap"><svg class="scene" id="sc3" viewBox="0 0 640 230" role="img" aria-label="세 가로등이 있는 작은 별"></svg><div class="bubble" id="bub3">아, 힘들어… 하지만 명령이니 어쩔 수 없지…</div></div>
+    <div class="scores">
+      <div class="sc g1"><span>1세대: 가로등 켜는 사람</span><b id="s3a">-</b><i>명령대로 해가 지면 켜고 해가 뜨면 꺼요</i></div>
+      <div class="sc g2"><span>2세대: 내 자동 가로등</span><b id="s3b">-</b><i>빛을 감지해서 켜요</i></div>
+      <div class="sc g3"><span>3세대: 배우는 가로등</span><b id="s3c">-</b><i id="s3cState">하루 길이를 알고 있어요</i></div>
+    </div>
+    <div class="row">
+      <button class="btn" id="cloud3">구름이 지나간다</button>
+      <button class="btn" id="fast3">별이 더 빨라진다</button>
+      <button class="btn primary" id="next3" disabled>마무리하기</button>
+    </div>
+    <p class="note" id="hint3"></p>
+    <details class="codes" open><summary>세 가로등의 코드 살펴보기</summary><div class="codegrid" id="codes3"></div></details>
+    <p class="toast" id="toast3" role="status"></p>
+  </section>
+
+  <!-- 마무리 -->
+  <section class="card" id="step4" hidden>
+    <h2>세 가로등을 비교해요</h2>
+    <div class="tablebox"><table>
+      <thead><tr><th>세대</th><th>어떻게 일하나요?</th><th>제때 켠 시간</th></tr></thead>
+      <tbody>
+        <tr><td>1세대</td><td>주어진 명령대로만 움직여요. 별이 빨라져도 명령을 바꾸지 못해서, 점점 늦어지고 지쳐요.</td><td id="f1">-</td></tr>
+        <tr><td>2세대</td><td>센서로 주변을 감지해서 반응해요. 하지만 구름처럼 헷갈리는 상황에는 속기도 해요.</td><td id="f2">-</td></tr>
+        <tr><td>3세대</td><td>경험으로 스스로 배워서 판단하고, 상황이 바뀌면 일하는 방법을 바꿔요.</td><td id="f3">-</td></tr>
+      </tbody>
+    </table></div>
+    <ol class="ask">
+      <li>구름이 지나갈 때 2세대와 3세대 가로등은 어떻게 달랐나요? 왜 그랬을까요?</li>
+      <li>로봇 청소기의 기능 중 '정해진 시간에 청소 시작하기', '벽에 부딪히면 방향 바꾸기', '집 구조를 기억해서 청소 길을 스스로 바꾸기'는 각각 몇 세대의 모습일까요?</li>
+    </ol>
+    <p class="quote">한 로봇 안에도 여러 세대의 기능이 함께 들어 있을 수 있어요. 가로등 켜는 사람의 별에는 어떤 로봇이 필요할지 처방전에 써 보세요.</p>
+    <p class="closing">가로등 켜는 사람에게 필요한 건 쉬지 않는 손이 아니라,<br>스스로 알아채고 판단하는 눈과 머리였어요.</p>
+  </section>
+
+  <button class="link" id="reset">처음부터 다시</button>
+  <div class="recov" id="recOv" hidden role="dialog" aria-modal="true" aria-labelledby="recTitle">
+    <div class="recpanel">
+      <div class="rechead"><h2 id="recTitle">내 기록</h2><button class="btn primary" id="recClose">닫기</button></div>
+      <p class="note">지난 단계에서 한 것을 다시 볼 수만 있어요. 여기서는 고칠 수 없어요. 퍼센트는 '제때 켠 시간'이에요.</p>
+      <div id="recBody"></div>
+    </div>
+  </div>
+  <footer class="credit" style="margin-top:8px;padding-top:12px;border-top:1px solid var(--line);font-size:.78rem;line-height:1.55;color:var(--muted);word-break:keep-all;display:flex;flex-direction:column;gap:4px">
+    <p style="margin:0"><b>기획·차시 재구성·제작</b> 서울강빛초등학교 교사 김지훈</p>
+    <p style="margin:0">© 2026 김지훈. All rights reserved. 이 프로그램의 기획, 차시 재구성, 발문과 문항, 그림, 화면 구성은 제작자의 창작물이며 저작권법의 보호를 받습니다. 제작자의 허락 없이 복제, 수정, 배포하거나 다른 곳에 게시할 수 없으며, 상업적으로 이용할 수 없습니다.</p>
+  </footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+const DAY0=8;              /* 처음 하루 길이(초) */
+const NEED=25;             /* 밝기가 25보다 어두우면 불이 필요해요 */
+/* 밝기: 해가 지평선 아래 조금 있을 때(어스름)도 희미하게 밝아요 */
+const lightAt=ph=>{const e=Math.sin(2*Math.PI*ph);if(e>=0)return 15+85*e;if(e>-0.2)return 15*(1+e/0.2);return 0;};
+const done=new Set();
+/* 내 기록 보기: 단계를 넘어가면 별이 새로 시작되므로, 설계와 점수를 쌓아 두고 창에서 보기만 해요(고칠 수 없음) */
+const REC={s1:[],s2:{},s3:{}};
+const recPct=i=>W&&W.tot>0?Math.round(W.ok[i]/W.tot*100)+"%":"-";
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SNAME={light:"빛 센서 (밝기)",sound:"소리 센서 (소리 크기)",temp:"온도 센서 (따뜻한 정도)"},SWORD={light:"밝기가",sound:"소리가",temp:"온도가"};
+function recSync(){$("recOpen").hidden=!(REC.s1.length||REC.s2.before||REC.s2.after||REC.s3.before||REC.s3.final);}
+function recClear(){REC.s1=[];REC.s2={};REC.s3={};recClose();recSync();}
+/* 워크북에 옮겨 적을 것(12-18 교사 생각): 겪은 결과만 워크북 칸 순서대로 맨 위에 보여 줘요. '까닭'을 묻는 칸은 넣지 않아요 */
+function recSum(){
+  const row=(q,a)=>`<li><span class="q">${q}</span><span>${a}</span></li>`,todo=`<span class="t2">이 단계를 마치면 여기에 나와요.</span>`,W1={light:"밝기",sound:"소리",temp:"온도"};
+  const okd=REC.s1.filter(r=>r.ok),d=okd[okd.length-1];
+  let s=row("[1단계] 내가 설계한 가로등(2세대)",d?`감지 장치: <b>${SNAME[d.sensor].split(" (")[0]}</b><br>제어 장치: ( <b>${W1[d.sensor]}</b> )가 ( <b>${d.thr}</b> )보다 ${d.sensor==="sound"?"작으면":"낮으면"} 가로등을 켠다.`:REC.s1.length?`<span class="t2">아직 성공한 설계가 없어요.</span>`:todo);
+  s+=row("[2단계] 별이 빨라졌을 때",REC.s2.after?`제때 켠 비율: 1세대 <b>${REC.s2.after[0]}</b> · 2세대 <b>${REC.s2.after[1]}</b>`:todo);
+  s+=row("[3단계] 구름이 지나갈 때의 차이",REC.s3.cloud?`2세대는 <b>켜졌고</b>, 3세대는 <b>꺼진 채로</b> 있었어요.`:REC.s3.before||REC.s3.final?`<span class="t2">아직 낮에 구름이 지나가는 걸 못 봤어요.</span>`:todo);
+  return `<section class="recsum"><h3>워크북 19쪽 [활동 3]에 옮겨 적을 것</h3><ul>${s}</ul><p class="tip">'그 까닭'을 묻는 칸은 옮겨 적지 말고 스스로 생각해서 써요.</p></section>`;
+}
+function recOpen(focus){
+  const sec=(k,name,body)=>`<section class="recsec" id="rec_${k}"><h3>${name}</h3>${body}</section>`,A=REC.s2,B=REC.s3;
+  const g2=a=>`1세대 ${a[0]} · 2세대 ${a[1]}`,g3=a=>`1세대 ${a[0]} · 2세대 ${a[1]} · 3세대 ${a[2]}`;
+  let h="";
+  if(REC.s1.length)h+=sec(1,"1단계 · 가로등 설계하기",`<ul>${REC.s1.map((r,i)=>`<li>${REC.s1.length>1?`${i+1}번째 실행: `:""}${esc(r.code)} → <span class="${r.ok?"ok":"no"}">${r.p}%${r.ok?" (성공)":""}</span></li>`).join("")}</ul>`);
+  if(A.before||A.after)h+=sec(2,"2단계 · 별이 빨라진다",(A.before?`<p>별이 빨라지기 전: ${g2(A.before)}</p>`:"")+(A.after?`<p>별이 세 배 빨라진 뒤 동안만 세면: ${g2(A.after)}</p>`:"")+(A.after?`<p>1세대는 명령은 잘 지키지만, 별이 빨라질수록 켜고 끄는 일이 잦아져서 점점 늦어지고 지쳤어요. 2세대는 지치지 않고 빛을 감지해서 바로 켜고 껐어요.</p>`:""));
+  if(B.before||B.cloud||B.final)h+=sec(3,"3단계 · 스스로 배우는 가로등",(B.before?`<p>별이 더 빨라지기 전: ${g3(B.before)}</p>`:"")+
+    (B.cloud?`<p>낮에 구름이 지나갈 때: 2세대는 어두워졌다고 생각해서 켜졌고, 3세대는 아직 낮인 걸 알고 꺼진 채로 있었어요.</p>`:"")+
+    (B.learned?`<p>별이 더 빨라진 뒤: 3세대는 하루 길이를 다시 재는 동안 빛 센서로 판단하다가, 새 길이를 배워서 스스로 일정을 바꿨어요.</p>`:"")+
+    (B.final?`<p>마무리할 때: ${g3(B.final)}</p>`:""));
+  $("recBody").innerHTML=h?recSum()+`<p class="recmore">자세한 기록</p>`+h:`<p class="note">아직 기록이 없어요.</p>`;
+  $("recOv").hidden=false;document.body.style.overflow="hidden";
+  const f=focus!=null&&$("rec_"+focus);
+  if(f){f.classList.add("focus");requestAnimationFrame(()=>f.scrollIntoView({block:"start"}));}else $("recOv").scrollTop=0;
+  $("recClose").focus({preventScroll:true});
+}
+function recClose(){if($("recOv").hidden)return;$("recOv").hidden=true;document.body.style.overflow="";}
+$("recOpen").onclick=()=>recOpen();
+$("recClose").onclick=recClose;
+$("recOv").addEventListener("click",e=>{if(e.target===$("recOv"))recClose();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")recClose();});
+for(const i of [1,2,3,4]){const t=$("tab"+i);
+  const go=()=>{if(i!==cur&&done.has(i))recOpen(i===4?null:i);};
+  t.addEventListener("click",go);t.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}});}
+function show(n){
+  for(const i of [1,2,3,4])$("step"+i).hidden=i!==n;
+  for(const i of [1,2,3,4]){const t=$("tab"+i);if(i===n)t.setAttribute("aria-current","step");else t.removeAttribute("aria-current");t.classList.toggle("done",i!==n&&done.has(i));
+    const can=i!==n&&done.has(i);if(can){t.setAttribute("role","button");t.tabIndex=0;t.title="눌러서 이 단계의 기록 보기";}else{t.removeAttribute("role");t.removeAttribute("tabindex");t.removeAttribute("title");}}
+  recSync();
+  cur=n;startWorld(n);window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* 장면 그리기 */
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+let sceneId=0;
+function buildScene(svg,labels){
+  svg.innerHTML="";const S={},id="sky"+(++sceneId);
+  const defs=el("defs",{},svg),lg=el("linearGradient",{id,x1:0,y1:0,x2:0,y2:1},defs);
+  S.top=el("stop",{offset:"0","stop-color":"#3c82d7"},lg);S.mid=el("stop",{offset:"0.6","stop-color":"#7fb3e6"},lg);S.hor=el("stop",{offset:"1","stop-color":"#aad7f5"},lg);
+  const rg=el("radialGradient",{id:id+"g"},defs);el("stop",{offset:"0","stop-color":"#fff4c8","stop-opacity":"0.95"},rg);el("stop",{offset:"0.45","stop-color":"#ffd76a","stop-opacity":"0.55"},rg);el("stop",{offset:"1","stop-color":"#ffd76a","stop-opacity":"0"},rg);
+  S.sky=el("rect",{x:0,y:0,width:640,height:230,fill:`url(#${id})`},svg);
+  S.stars=el("g",{opacity:0},svg);[[60,30,4],[150,60,2.6],[260,24,3.4],[380,50,2.6],[470,30,4],[580,70,3],[520,20,2.4],[95,90,2.4],[430,95,3],[300,75,2.4]].forEach(([x,y,r])=>{const q=r*.18;el("path",{d:`M${x} ${y-r} Q${x+q} ${y-q} ${x+r} ${y} Q${x+q} ${y+q} ${x} ${y+r} Q${x-q} ${y+q} ${x-r} ${y} Q${x-q} ${y-q} ${x} ${y-r}Z`,fill:"#F6E7B8"},S.stars);});
+  S.sun=el("g",{},svg);S.rays=el("g",{},S.sun);for(let k=0;k<8;k++){const a=k*Math.PI/4+Math.PI/8;el("line",{x1:Math.cos(a)*28,y1:Math.sin(a)*28,x2:Math.cos(a)*36,y2:Math.sin(a)*36,stroke:"#F2B33D","stroke-width":4.5,"stroke-linecap":"round"},S.rays);}S.disc=el("circle",{cx:0,cy:0,r:21,fill:"#F6C84E"},S.sun);
+  S.moon=el("g",{opacity:0},svg);el("circle",{cx:0,cy:0,r:15,fill:"#E6E3DA"},S.moon);[[-5,-4,3.5],[5,3,2.6],[-2,7,2],[6,-6,1.8]].forEach(([x,y,r])=>el("circle",{cx:x,cy:y,r,fill:"#CBC7BC"},S.moon));
+  S.cloud=el("g",{opacity:0,fill:"#8a94a6"},svg);[[0,0,34],[38,-16,40],[80,0,34],[40,12,36],[-34,8,24],[112,10,24]].forEach(([x,y,r])=>el("circle",{cx:x,cy:y,r},S.cloud));
+  S.ground=el("ellipse",{cx:320,cy:330,rx:420,ry:140,fill:"#6E9A4E"},svg);
+  S.lamps=[];const n=labels.length,gap=640/(n+1);
+  labels.forEach((lb,i)=>{const x=gap*(i+1),g=el("g",{},svg);
+    const glow=el("ellipse",{cx:x,cy:110,rx:58,ry:44,fill:`url(#${id}g)`,opacity:0},g);
+    /* 등불 모양 가로등 (새 그림체): 켜지면 유리가 노랗게, 꺼지면 회색 */
+    const lp=el("g",{transform:`translate(${x-125} 46.5) scale(.5)`},g),IR="#2C3448";
+    ["M230 308 C232 284 268 284 270 308 C257 311 243 311 230 308Z","M239 292 L244 278 L256 278 L261 292Z","M244.5 280 C245.5 236 246.5 196 247 152 L253 152 C253.5 196 254.5 236 255.5 280Z","M241 216 C241 211 259 211 259 216 C259 220 241 220 241 216Z","M238 152 L262 152 L257 144 L243 144Z"].forEach(d=>el("path",{d,fill:IR},lp));
+    const bulb=el("path",{d:"M242 144 L236 104 L264 104 L258 144Z",fill:"#8A8984"},lp);
+    el("path",{d:"M250 106 L250 142 M243 144 L237 104 M257 144 L263 104",fill:"none",stroke:IR,"stroke-width":2.6,"stroke-linecap":"round"},lp);
+    el("path",{d:"M230 105 C238 96 244 90 250 80 C256 90 262 96 270 105Z",fill:IR},lp);el("circle",{cx:250,cy:76,r:4.5,fill:IR},lp);
+    const t=el("text",{x,y:224,"text-anchor":"middle","font-size":"19",fill:"#f1efe8","font-family":"Gowun Dodum, sans-serif"},g);t.textContent=lb;
+    S.lamps.push({glow,bulb});});
+  /* 1세대 옆에 가로등 켜는 사람 */
+  if(labels[0]==="1세대"){const lx=gap,px=lx-38,gy=330-140*Math.sqrt(1-((px-320)/420)**2),P=el("g",{transform:`translate(0 ${gy-200+1})`},svg);
+    /* 새 그림체: 챙 모자, 청록 외투, 막대 끝에 작은 불꽃 */
+    const pth=(d,fill,extra={})=>el("path",Object.assign({d,fill},extra),P);
+    el("rect",{x:px-7,y:194,width:6,height:6,rx:1.5,fill:"#5A3520"},P);el("rect",{x:px+1,y:194,width:7.5,height:6,rx:1.5,fill:"#5A3520"},P);
+    el("rect",{x:px-6,y:180,width:5,height:15,fill:"#2C3448"},P);el("rect",{x:px+1,y:180,width:5,height:15,fill:"#2C3448"},P);
+    pth(`M${px-8} 153 Q${px-11} 170 ${px-12} 186 L${px+12} 186 Q${px+11} 170 ${px+8} 153 Q${px} 149 ${px-8} 153Z`,"#24575B");
+    [162,170,178].forEach(y=>el("circle",{cx:px+1.5,cy:y,r:1.3,fill:"#E9A92C"},P));
+    el("circle",{cx:px,cy:142,r:8,fill:"#F3D2B3"},P);pth(`M${px-8} 139 Q${px-9.5} 146 ${px-5} 148 L${px-3.5} 139Z`,"#6B4A3A");
+    el("circle",{cx:px+3.6,cy:142,r:1.25,fill:"#3A2A22"},P);el("circle",{cx:px+3,cy:146,r:2,fill:"#EBA18E",opacity:.35},P);
+    pth(`M${px-9} 139 Q${px-8} 130 ${px} 130 Q${px+8} 130 ${px+9} 139Z`,"#2C3448");el("rect",{x:px-9,y:136.6,width:18,height:2.2,fill:"#E9A92C"},P);
+    pth(`M${px+5} 138.5 L${px+14} 140 Q${px+9} 141.8 ${px+5} 141.2Z`,"#2C3448");
+    const arm=el("g",{},P);el("line",{x1:0,y1:0,x2:0,y2:-9,stroke:"#24575B","stroke-width":5,"stroke-linecap":"round"},arm);
+    el("line",{x1:0,y1:-8,x2:0,y2:-82,stroke:"#8A5A2B","stroke-width":3,"stroke-linecap":"round"},arm);el("path",{d:"M0 -92 Q4.5 -85 3.2 -82 Q0 -78 -3.2 -82 Q-4.5 -85 0 -92Z",fill:"#E9A92C"},arm);el("circle",{cx:0,cy:-10,r:2.7,fill:"#F3D2B3"},arm);
+    const sweat=el("g",{opacity:0},P);const drop=(x,y,rot,sc)=>el("path",{d:"M0 -7 q6 9 0 13 q-6 -4 0 -13z",fill:"#5E9FD0",stroke:"#f1efe8","stroke-width":1,transform:`translate(${x} ${y}) rotate(${rot}) scale(${sc})`},sweat);drop(px+12,133,40,1);drop(px+18,126,40,.75);drop(px-12,135,-40,.85);
+    S.person={arm,sweat,sx:px+10,sy:160,reach:Math.atan2(100-160-(gy-200),lx-(px+10))*180/Math.PI+90,px};}
+  return S;
+}
+/* 해의 높이(e)에 따른 하늘 색: [e, 위, 가운데, 지평선(저녁), 지평선(아침)] */
+const SKY=[
+  [-1.00,[5,10,28],[8,15,36],[10,18,42],[10,18,42]],
+  [-0.30,[8,16,42],[12,22,54],[18,28,64],[18,30,68]],
+  [-0.14,[16,26,64],[34,40,88],[86,52,90],[62,64,118]],
+  [-0.04,[40,50,108],[120,82,128],[236,118,78],[238,150,112]],
+  [ 0.06,[78,118,190],[190,150,160],[250,166,104],[250,192,140]],
+  [ 0.30,[62,130,214],[118,174,232],[166,208,242],[166,208,242]],
+  [ 1.00,[52,120,210],[110,170,232],[170,214,246],[170,214,246]]];
+const lerp=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+function skyAt(e,evening){for(let k=0;k<SKY.length-1;k++){const A=SKY[k],B=SKY[k+1];if(e<=B[0]){const t=(e-A[0])/(B[0]-A[0]);return [lerp(A[1],B[1],t),lerp(A[2],B[2],t),lerp(A[evening?3:4],B[evening?3:4],t)];}}const L=SKY[SKY.length-1];return [L[1],L[2],L[3]];}
+const rgb=c=>`rgb(${c})`,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function paint(S,light,phase,cloudK,ons,real,cloudX){
+  const ang=phase*2*Math.PI,e=Math.sin(ang),evening=phase>0.25&&phase<0.75;
+  let [top,mid,hor]=skyAt(e,evening);
+  if(cloudK){const g=[120,128,140];top=lerp(top,g,.55);mid=lerp(mid,g,.55);hor=lerp(hor,g,.5);}
+  S.top.setAttribute("stop-color",rgb(top));S.mid.setAttribute("stop-color",rgb(mid));S.hor.setAttribute("stop-color",rgb(hor));
+  const x=320-Math.cos(ang)*270,y=205-e*165;
+  S.sun.setAttribute("transform",`translate(${x} ${y})`);S.sun.setAttribute("opacity",cloudK?.45:1);
+  const low=clamp(e/0.35,0,1);S.disc.setAttribute("fill",rgb(lerp([236,112,62],[246,200,78],low)));S.rays.setAttribute("opacity",clamp(e/0.15,0,1));
+  S.moon.setAttribute("transform",`translate(${640-x} ${205+e*165})`);S.moon.setAttribute("opacity",clamp((0.1-e)/0.25,0,1));
+  S.stars.setAttribute("opacity",clamp((-e-0.06)/0.2,0,1));
+  S.ground.setAttribute("fill",rgb(lerp([30,46,32],[110,154,78],clamp((e+0.2)/0.5,0,1))));
+  const cOn=cloudX!=null;S.cloud.setAttribute("opacity",cOn?.96:0);
+  if(cOn){S.cloud.setAttribute("transform",`translate(${cloudX} 60)`);S.cloud.setAttribute("fill",rgb(lerp([44,50,66],[138,148,166],clamp((e+0.2)/0.4,0,1))));}
+  ons.forEach((on,i)=>{const L=S.lamps[i];L.glow.setAttribute("opacity",on?1:0);L.bulb.setAttribute("fill",on?"#F6CB5E":"#8A8984");});
+}
+
+/* 시뮬레이션 */
+let cur=1,raf=0,W=null,sensor="",thr=70;
+function sensorValue(kind,ph,lightObs,w){
+  if(kind==="light")return lightObs;
+  if(kind==="temp")return 50+45*Math.sin(2*Math.PI*(ph-0.13));
+  w.noise+= (Math.random()-.5)*14; w.noise=Math.max(0,Math.min(100,w.noise)); if(Math.random()<.01)w.noise=Math.random()*100; return w.noise;
+}
+function newWorld(n){return {n,t:0,ph:0,day:DAY0,cloudX:null,cloudDay:false,cloudMsg:false,noise:50,ok:[0,0,0],tot:0,days:0,
+  g3:{P:DAY0,anchor:0,lastSunrise:0,changedAt:-1,learning:false},on1:false,lag1:0,fat:0,lastPh:0,running:n!==1,fasted:false,clouded:false,fastDays:0};}
+function startWorld(n){cancelAnimationFrame(raf);if(n===4){return;}if(n===3)$("fast3").disabled=false;
+  const labels=n===1?["내 자동 가로등"]:n===2?["1세대","2세대"]:["1세대","2세대","3세대"];
+  W=newWorld(n);if(n===3){W.day=DAY0/3;W.g3.P=DAY0/3;} /* 3단계는 2단계에서 세 배 빨라진 별 그대로 시작해요 */
+  /* 2세대 가로등은 블록 프로그램대로 움직여요: 1단계는 지금 조립한 코드, 2·3단계는 1단계에서 성공한 내 코드 */
+  W.run=makeRunner(n===1?prog:(myProg||DEF()));W.dispK=n===1?dispSensor(prog):"light";W.badOn=0;W.badOff=0;W.dayT=0;W.nightT=0;W.onDay=0;W.offNight=0;
+  if(n===2||n===3)renderCodes(n);
+  W.S=buildScene($("sc"+n),labels);frame(performance.now(),true);
+  if(n===1){$("m1Day").textContent="0 / 3";$("m1Score").textContent="-";$("m1Score").className="";}
+}
+let last=0;
+function frame(now,first){
+  if(first)last=now;const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(W&&W.running){const k=W.mul||1;for(let i=0;i<k&&W.running;i++)step(dt);}
+  if(W)draw();
+  if(cur!==4)raf=requestAnimationFrame(frame);
+}
+function step(dt){
+  W.t+=dt;const prevPh=W.ph;W.ph+=dt/W.day;
+  const ph=W.ph%1,light=lightAt(ph);
+  /* 구름은 낮이든 밤이든 하늘을 지나가요. 하늘을 덮고 있는 동안만 빛을 가려요 */
+  if(W.cloudX!=null){W.cloudX+=dt*230;if(W.cloudX>760)W.cloudX=null;}
+  const covering=W.cloudX!=null&&W.cloudX>-40&&W.cloudX<620,eNow=Math.sin(2*Math.PI*ph);
+  const cloudK=covering?1:0;
+  /* 별이 빨라서 구름이 지나가는 동안 밤과 낮이 바뀔 수 있어요. 낮에 덮는 순간이 오면 그때 낮 메시지를 보여 줘요 */
+  if(covering&&eNow>0.1&&!W.cloudDay){W.cloudDay=true;W.clouded=true;if(W.n===3)REC.s3.cloud=true;W.cloudMsg=true;const t=$("toast3");t.className="toast";t.textContent="낮에 구름이 하늘을 덮었어요. 2세대는 어두워졌다고 생각해서 켜지지만, 3세대는 아직 낮인 걸 알고 꺼진 채로 있어요.";}
+  else if(covering&&!W.cloudMsg){W.cloudMsg=true;const t=$("toast3");t.className="toast";t.textContent="밤에는 구름이 껴도 이미 어두워서 가로등은 그대로예요. 낮에 구름이 끼면 어떻게 될까요?";}
+  const obs=cloudK?light*.12:light;
+  const need=light<NEED;
+  /* 해 뜨는 순간 (3세대가 하루 길이를 잼) */
+  if(Math.floor(W.ph)>Math.floor(prevPh)){W.days++;if(W.fasted)W.fastDays++;
+    const g=W.g3,measured=W.t-g.lastSunrise;
+    if(g.lastSunrise>0&&g.changedAt>=0&&g.lastSunrise>=g.changedAt){g.P=measured;g.learning=false;g.changedAt=-1;if(W.n===3)REC.s3.learned=true;}
+    g.lastSunrise=W.t;g.anchor=W.t;}
+  /* 1세대: 사람이 하늘을 보고 명령대로 켜고 꺼요. 다만 막대를 들기까지 시간이 걸리고, 지칠수록 더 늦어요 */
+  const want1=light<NEED;if(want1!==W.on1){W.lag1+=dt;if(W.lag1>=0.15+W.fat){W.on1=want1;W.lag1=0;if(W.day<DAY0-0.01)W.fat=Math.min(0.55,W.fat+0.05);}}else W.lag1=0;
+  if(W.day>=DAY0-0.01)W.fat=Math.max(0,W.fat-dt*0.05);
+  const on1=W.on1;
+  if(W.prevOn1!==undefined&&on1!==W.prevOn1){W.armT=0;if(W.day<DAY0-0.01){W.tog=(W.tog||0)+1;if(W.tog%3===1)W.bubT=Math.max(W.bubT||0,4);}}W.prevOn1=on1;W.armT=(W.armT??9)+dt;if(W.bubT>0)W.bubT-=dt;
+  const vals={light:obs,sound:sensorValue("sound",ph,obs,W),temp:sensorValue("temp",ph,obs,W)};
+  tickRunner(W.run,dt,vals);
+  const v=vals[W.dispK],on2=W.run.on;
+  if(W.n===1){if(need){W.nightT+=dt;if(!on2)W.offNight+=dt;}else{W.dayT+=dt;if(on2)W.onDay+=dt;}}
+  const g=W.g3,on3=g.learning?obs<NEED:lightAt(((W.t-g.anchor)/g.P)%1)<NEED; /* 배우는 동안에는 빛 센서(25보다 어두우면)에 기대요 */
+  const ons=W.n===1?[on2]:W.n===2?[on1,on2]:[on1,on2,on3];
+  ons.forEach((o,i)=>{if(o===need)W.ok[i]+=dt;});W.tot+=dt;
+  W.view={light:obs,real:light,ph,cloudK:cloudK&&eNow>0.1?1:0,ons,v,need,cloudX:W.cloudX};
+  if(W.n===1&&W.days>=3){W.running=false;finish1();}
+}
+function draw(){
+  const v=W.view||{light:lightAt(W.ph%1),ph:W.ph%1,cloudK:0,ons:W.n===1?[false]:W.n===2?[false,false]:[false,false,false],v:null};
+  paint(W.S,v.light,v.ph,v.cloudK,v.ons,v.real,v.cloudX);
+  const P=W.S.person;if(P){const t=W.armT??9,k=t<0.5?Math.sin(Math.PI*t/0.5):0,ang=8+(P.reach-8)*k;
+    P.arm.setAttribute("transform",`translate(${P.sx} ${P.sy}) rotate(${ang})`);
+    P.sweat.setAttribute("opacity",W.fat>0.1?1:0);const bob=Math.abs(Math.sin(W.t*7))*2;P.sweat.setAttribute("transform",`translate(${bob} ${-bob})`);
+    const bub=$("bub"+W.n);if(bub){if(W.bubT>0){bub.classList.add("on");bub.style.left=`${(P.px-14)/640*100}%`;}else bub.classList.remove("on");}}
+  const pct=i=>W.tot>0?Math.round(W.ok[i]/W.tot*100)+"%":"-";
+  if(W.n===1){$("m1Val").textContent=v.v==null?"-":Math.round(v.v);$("m1Lamp").textContent=v.ons[0]?"켜짐":"꺼짐";
+    $("m1Lamp").className=v.need===undefined?"":(v.ons[0]!==v.need?"bad":"ok");
+    $("m1Score").textContent=pct(0);$("m1Day").textContent=`${Math.min(3,W.days)} / 3`;}
+  if(W.n===2){$("s2a").textContent=pct(0);$("s2b").textContent=pct(1);
+    $("hint2").textContent=!W.fasted?"'별이 빨라진다'를 누르면 다음 단계로 갈 수 있어요.":W.fastDays<2?`별이 빨라진 뒤 하루가 두 번 지나면 넘어갈 수 있어요. (${W.fastDays} / 2)`:"";
+    if(W.fasted&&W.fastDays>=2&&$("next2").disabled){$("next2").disabled=false;done.add(2);$("toast2").textContent="1세대는 명령은 잘 지키지만, 별이 빨라질수록 켜고 끄는 일이 잦아져서 점점 늦어지고 지쳐요. 2세대는 지치지 않고 빛을 감지해서 바로 켜고 꺼요.";}}
+  if(W.n===3){$("s3a").textContent=pct(0);$("s3b").textContent=pct(1);$("s3c").textContent=pct(2);
+    $("s3cState").textContent=W.g3.learning?"배우는 중: 하루 길이를 다시 재는 동안은 빛 센서로 판단해요":"하루 길이를 알고 있어요";
+    const mk=b=>b?"✓":"아직";
+    $("hint3").textContent=$("next3").disabled?`마무리하려면 세 가지를 해 봐요. 낮에 구름 끼는 것 보기 ${mk(W.clouded)} · '별이 더 빨라진다' 누르기 ${mk(W.fasted)} · 3세대가 새 하루 길이 배우기 ${mk(W.fasted&&!W.g3.learning)}`:"";
+    if(W.clouded&&W.fasted&&!W.g3.learning&&$("next3").disabled){$("next3").disabled=false;done.add(3);}
+    scores3=[pct(0),pct(1),pct(2)];}
+}
+let scores3=null;
+
+/* ===== 블록 코딩(엔트리풍) =====
+   프로그램은 블록 나무로 저장해요: [시작 블록, 블록, 블록…]
+   흐름: 계속 반복하기(b) · 만약(c, th) · 만약~아니면(c, th, el) · n초 기다리기 / 판단: 비교(a 센서 값, op, n) / 가로등: 센서 값, 전구 켜기·끄기 */
+const CAT={start:["시작","#00b400"],flow:["흐름","#19baea"],judge:["판단","#7d84f2"],hw:["가로등","#00b6b1"]};
+const PAL={start:["hat"],flow:["repeat","ifelse","if","wait"],judge:["cmp"],hw:["s_light","s_sound","s_temp","on","off"]};
+const SLABEL={light:"빛 센서 값",sound:"소리 센서 값",temp:"온도 센서 값"};
+function mk(type){switch(type){
+  case"hat":return{t:"hat"};case"repeat":return{t:"repeat",b:[]};case"if":return{t:"if",c:null,th:[]};case"ifelse":return{t:"ifelse",c:null,th:[],el:[]};
+  case"wait":return{t:"wait",n:1};case"on":return{t:"on"};case"off":return{t:"off"};case"cmp":return{t:"cmp",a:null,op:"<",n:50};
+  default:return{t:"sensor",k:type.slice(2)};}}
+const kindOf=n=>n.t==="hat"?"hat":n.t==="cmp"||n.t==="cb"?"bool":n.t==="sensor"?"val":"stmt";
+const clone=x=>JSON.parse(JSON.stringify(x));
+/* 선생님 바로가기·예시용 정답 코드 */
+const DEF=()=>[{t:"hat"},{t:"repeat",b:[{t:"ifelse",c:{t:"cmp",a:{t:"sensor",k:"light"},op:"<",n:25},th:[{t:"on"}],el:[{t:"off"}]}]}];
+let prog=[mk("hat")],curCat="start",myProg=null;
+
+/* 경로 "r.1.b.0.c" → 블록 나무 안의 자리 */
+const KEYMAP={b:"b",t:"th",e:"el",c:"c",a:"a"};
+function resolve(p){const tk=p.split(".");let h={r:prog},k="r";for(let i=1;i<tk.length;i++){h=h[k];k=/^\d+$/.test(tk[i])?+tk[i]:KEYMAP[tk[i]];}return{h,k};}
+const getNode=p=>{const r=resolve(p);return r.h[r.k];};
+
+/* 블록 그리기 (ro: 읽기만, 코드 보기용) */
+const num=(v,ro,mn,mx)=>`<input class="num" type="number" inputmode="numeric" min="${mn}" max="${mx}" value="${v}" aria-label="숫자"${ro?" disabled":""}>`;
+const opSel=(op,ro)=>`<select class="op" aria-label="비교"${ro?" disabled":""}><option value="<"${op==="<"?" selected":""}>&lt;</option><option value=">"${op===">"?" selected":""}>&gt;</option></select>`;
+const dz=(p,i)=>`<div class="dz" data-drop="s" data-p="${p}" data-i="${i}"></div>`;
+function stack(L,p,ro){let h=`<div class="stack">`;L.forEach((n,i)=>{if(!ro)h+=dz(p,i);h+=bHTML(n,`${p}.${i}`,ro);});if(!ro)h+=dz(p,L.length);return h+`</div>`;}
+const slotB=(c,p,ro)=>c?bHTML(c,p,ro):`<span class="slot bool"${ro?"":` data-drop="b" data-p="${p}"`}></span>`;
+const slotV=(a,p,ro)=>a?bHTML(a,p,ro):`<span class="slot val"${ro?"":` data-drop="v" data-p="${p}"`}></span>`;
+function bHTML(n,p,ro){const d=ro?"":` data-p="${p}"`;
+  switch(n.t){
+  case"hat":return`<div class="blk stmt start hat"${d}><span class="ic">▶</span>시작하기 버튼을 클릭했을 때</div>`;
+  case"repeat":return`<div class="cblk flow"${d}><div class="hd">계속 반복하기 <span class="ic">↻</span></div><div class="mouth">${stack(n.b,p+".b",ro)}</div><div class="ft"></div></div>`;
+  case"if":return`<div class="cblk flow"${d}><div class="hd">만약 ${slotB(n.c,p+".c",ro)} (이)라면</div><div class="mouth">${stack(n.th,p+".t",ro)}</div><div class="ft"></div></div>`;
+  case"ifelse":return`<div class="cblk flow"${d}><div class="hd">만약 ${slotB(n.c,p+".c",ro)} (이)라면</div><div class="mouth">${stack(n.th,p+".t",ro)}</div><div class="md">아니면</div><div class="mouth">${stack(n.el,p+".e",ro)}</div><div class="ft"></div></div>`;
+  case"wait":return`<div class="blk stmt flow"${d}>${num(n.n,ro,1,10)} 초 기다리기 <span class="ic">⏱</span></div>`;
+  case"on":return`<div class="blk stmt hw"${d}>전구 켜기 <span class="ic">●</span></div>`;
+  case"off":return`<div class="blk stmt hw"${d}>전구 끄기 <span class="ic">○</span></div>`;
+  case"cmp":return`<div class="blk bool judge"${d}>${slotV(n.a,p+".a",ro)} ${opSel(n.op,ro)} ${num(n.n,ro,0,100)}</div>`;
+  case"sensor":return`<div class="blk val hw"${d}>${SLABEL[n.k]}</div>`;
+  case"cb":return`<div class="blk bool judge">${n.s}</div>`;
+  case"cs":return`<div class="blk stmt ${n.cls||"data"}">${n.s}</div>`;}
+  return"";}
+function renderCats(){$("cats").innerHTML=Object.entries(CAT).map(([k,[nm,c]])=>`<button class="cat" data-c="${k}" aria-pressed="${k===curCat}"><i style="background:${c}"></i>${nm}</button>`).join("");}
+function renderPal(){$("pal").innerHTML=`<p class="ptitle">${CAT[curCat][0]} 블록</p>`+PAL[curCat].map(t=>`<div class="palitem" data-new="${t}">${bHTML(mk(t),"",true)}</div>`).join("");}
+function renderWS(){$("ws").innerHTML=stack(prog,"r",false)+`<p class="wshint">${prog.length<=1?"블록을 끌어다 시작 블록 아래에 붙여 보세요":""}</p>`;}
+$("cats").onclick=e=>{const b=e.target.closest(".cat");if(!b)return;curCat=b.dataset.c;renderCats();renderPal();};
+const locked=()=>!!(W&&W.n===1&&W.running);
+
+/* 숫자·비교 기호 고치기 */
+function onEdit(e){const blk=e.target.closest("[data-p]");if(!blk||locked())return;const n=getNode(blk.dataset.p);if(!n)return;
+  if(e.target.classList.contains("num")){const v=parseInt(e.target.value,10);if(!isNaN(v))n.n=clamp(v,+e.target.min,+e.target.max);}
+  else if(e.target.classList.contains("op"))n.op=e.target.value;}
+$("ws").addEventListener("input",onEdit);$("ws").addEventListener("change",e=>{onEdit(e);if(e.target.classList.contains("num"))renderWS();});
+
+/* 끌어다 놓기: 꾸러미에서 새 블록을 꺼내거나, 조립한 블록을 옮겨요. 꾸러미 쪽에 놓으면 지워져요 */
+let drag=null;
+$("ide").addEventListener("pointerdown",e=>{
+  if(e.button>0||e.target.closest("input,select")||locked())return;
+  if(drag)return; /* 다른 손가락이 이미 블록을 끌고 있으면 새 손가락은 무시해요 */
+  const pi=e.target.closest(".palitem"),sb=pi?null:e.target.closest("#ws [data-p]");
+  if(!pi&&!sb)return;
+  if(sb&&sb.dataset.drop)return; /* 블록 사이 빈자리나 빈칸은 집을 수 없어요 */
+  drag={x0:e.clientX,y0:e.clientY,newT:pi?pi.dataset.new:null,p:sb?sb.dataset.p:null,el:pi?pi.firstElementChild:sb,started:false,id:e.pointerId};
+  /* 손가락으로 누르면 브라우저가 누른 블록에 신호를 묶어 둬요. 집어 든 블록은 화면에서 빠지므로 묶음을 풀어 손가락 움직임을 계속 받아요 */
+  try{if(e.target.hasPointerCapture&&e.target.hasPointerCapture(e.pointerId))e.target.releasePointerCapture(e.pointerId);}catch(_){}
+  e.preventDefault();
+});
+function dragStart(){
+  if(drag.p){const n=getNode(drag.p);if(!n||Array.isArray(n)||!n.t){drag=null;return false;}}
+  const r=drag.el.getBoundingClientRect();drag.dx=drag.x0-r.left;drag.dy=drag.y0-r.top;
+  const g=drag.el.cloneNode(true);g.classList.add("ghost");g.querySelectorAll("input,select").forEach(x=>x.disabled=true);g.style.width=r.width+"px";document.body.appendChild(g);drag.g=g;
+  if(drag.p){const {h,k}=resolve(drag.p);drag.node=h[k];drag.from={h,k};if(Array.isArray(h))h.splice(k,1);else h[k]=null;}
+  else drag.node=mk(drag.newT);
+  drag.kind=kindOf(drag.node);drag.started=true;
+  renderWS();$("ws").classList.add("dragging");return true;
+}
+function accepts(z){const t=z.dataset.drop,K=drag.kind;
+  if(t==="b")return K==="bool";if(t==="v")return K==="val";
+  if(K!=="stmt"&&K!=="hat")return false;
+  const atTop=z.dataset.p==="r"&&z.dataset.i==="0",hasHat=prog[0]&&prog[0].t==="hat";
+  if(K==="hat")return atTop&&!hasHat;
+  return !(atTop&&hasHat);}
+function findZone(x,y){let best=null,bd=46;
+  $("ws").querySelectorAll("[data-drop]").forEach(z=>{if(!accepts(z))return;const r=z.getBoundingClientRect();
+    const dx=Math.max(r.left-x,0,x-r.right),dy=Math.max(r.top-y,0,y-r.bottom),d=Math.hypot(dx,dy)+(z.dataset.drop==="s"?2:0);if(d<bd){bd=d;best=z;}});
+  return best;}
+window.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;
+  if(!drag.started){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<6)return;if(locked()){drag=null;return;}if(!dragStart())return;}
+  e.preventDefault();
+  drag.g.style.transform=`translate(${e.clientX-drag.dx}px,${e.clientY-drag.dy}px)`;
+  /* 블록 아래쪽 왼편(이음새)을 기준으로 놓을 자리를 찾아요 */
+  const gr=drag.g.getBoundingClientRect(),px=gr.left+14,py=drag.kind==="stmt"||drag.kind==="hat"?gr.top+6:gr.top+gr.height/2;
+  const z=findZone(drag.kind==="stmt"||drag.kind==="hat"?px:gr.left+8,py);
+  if(drag.hot!==z){if(drag.hot)drag.hot.classList.remove("hot");drag.hot=z;if(z)z.classList.add("hot");}
+},{passive:false});
+function overPalette(x,y){return ["pal","cats"].some(id=>{const r=$(id).getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;});}
+function dragEnd(e,cancel){if(!drag||(e&&e.pointerId!==drag.id))return;const D=drag;drag=null;
+  if(!D.started)return;
+  D.g.remove();$("ws").classList.remove("dragging");
+  const z=cancel||locked()||!D.hot||!D.hot.isConnected?null:D.hot; /* 끄는 사이 프로그램이 실행되면 놓지 않고 되돌려요 */
+  if(z){if(z.dataset.drop==="s"){const L=getNode(z.dataset.p);L.splice(+z.dataset.i,0,D.node);}else{const {h,k}=resolve(z.dataset.p);h[k]=D.node;}}
+  else if(D.from&&!(e&&!cancel&&!locked()&&overPalette(e.clientX,e.clientY))){const {h,k}=D.from;if(Array.isArray(h))h.splice(k,0,D.node);else h[k]=D.node;} /* 놓을 곳이 없으면 제자리로 */
+  renderWS();$("toast1").textContent="";}
+window.addEventListener("pointerup",e=>dragEnd(e,false));
+window.addEventListener("pointercancel",e=>dragEnd(e,true));
+
+/* 블록 프로그램 실행기: 계속 반복하기는 한 바퀴마다 다음 순간으로 넘어가요 */
+function* runL(L,P){for(const n of L)yield* runN(n,P);}
+function* runN(n,P){switch(n.t){
+  case"repeat":while(true){yield* runL(n.b,P);yield 0;}
+  case"if":if(cond(n.c,P))yield* runL(n.th,P);return;
+  case"ifelse":if(cond(n.c,P))yield* runL(n.th,P);else yield* runL(n.el,P);return;
+  case"wait":{let left=n.n;while(left>0){yield 0;left-=P.dt;}return;}
+  case"on":P.on=true;return;case"off":P.on=false;return;}}
+function cond(c,P){if(!c||c.t!=="cmp"||!c.a)return false;const v=P.vals[c.a.k];return c.op==="<"?v<c.n:v>c.n;}
+function makeRunner(L){const P={on:false,dt:0,vals:{},done:false};P.gen=runL(L[0]&&L[0].t==="hat"?L.slice(1):[],P);return P;}
+function tickRunner(P,dt,vals){P.dt=dt;P.vals=vals;if(P.done)return;if(P.gen.next().done)P.done=true;}
+
+/* 조립한 코드 살펴보기 */
+function analyze(L){const A={hat:!!(L[0]&&L[0].t==="hat"),cmps:[],on:false,off:false,decInRep:false,emptySlot:false,emptyVal:false};
+  const walk=(list,inRep)=>list.forEach(n=>{
+    if(n.t==="repeat")walk(n.b,true);
+    if(n.t==="if"||n.t==="ifelse"){if(!n.c)A.emptySlot=true;else{A.cmps.push(n.c);if(!n.c.a)A.emptyVal=true;}if(inRep)A.decInRep=true;walk(n.th,inRep);if(n.el)walk(n.el,inRep);}
+    if(n.t==="on")A.on=true;if(n.t==="off")A.off=true;if(n.t==="wait")A.wait=true;});
+  walk(A.hat?L.slice(1):[],false);A.sensors=[...new Set(A.cmps.filter(c=>c.a).map(c=>c.a.k))];return A;}
+function dispSensor(L){const S=analyze(L).sensors;return S.includes("light")||!S.length?"light":S[0];}
+function codeText(L){const ct=c=>!c?"( )":`(${c.a?SLABEL[c.a.k]:"□"} ${c.op} ${c.n})`;
+  const s=n=>n.t==="repeat"?`계속 반복하기 [ ${n.b.map(s).join(", ")} ]`:n.t==="if"?`만약 ${ct(n.c)}(이)라면 [ ${n.th.map(s).join(", ")} ]`:n.t==="ifelse"?`만약 ${ct(n.c)}(이)라면 [ ${n.th.map(s).join(", ")} ] 아니면 [ ${n.el.map(s).join(", ")} ]`:n.t==="wait"?`${n.n}초 기다리기`:n.t==="on"?"전구 켜기":n.t==="off"?"전구 끄기":"";
+  return (L[0]&&L[0].t==="hat"?L.slice(1):L).map(s).join(", ")||"(빈 코드)";}
+
+/* 2·3단계: 세대마다 코드(1세대는 사람이라 명령 쪽지) */
+const GEN3=[{t:"hat"},{t:"repeat",b:[
+  {t:"if",c:{t:"cb",s:"해가 떴나요?"},th:[{t:"cs",cls:"data",s:"지난번 해 뜬 뒤 흐른 시간을 '하루 길이'로 재어 기억하기"}]},
+  {t:"ifelse",c:{t:"cb",s:"'하루 길이'를 다시 재는 중인가요?"},
+    th:[{t:"ifelse",c:{t:"cmp",a:{t:"sensor",k:"light"},op:"<",n:25},th:[{t:"on"}],el:[{t:"off"}]}],
+    el:[{t:"ifelse",c:{t:"cb",s:"기억한 '하루 길이'로 보면 지금은 밤인가요?"},th:[{t:"on"}],el:[{t:"off"}]}]}]}];
+function renderCodes(n){const el=$("codes"+n);if(!el)return;
+  const c1=`<div class="codecard"><b>1세대: 가로등 켜는 사람</b><div class="memo">명령 쪽지<br>"해가 지면 켜고, 해가 뜨면 꺼라."</div><p>사람이 명령대로 직접 켜고 꺼요. 별이 빨라지면 켜고 끄는 일이 잦아져 점점 늦어지고 지쳐요.</p></div>`;
+  const c2=`<div class="codecard"><b>2세대: 내가 만든 코드</b><div class="codeview">${stack(myProg||DEF(),"",true)}</div><p>센서 값을 계속 확인해서 켜고 꺼요. 정해 둔 기준대로만 판단해요.</p></div>`;
+  const c3=`<div class="codecard"><b>3세대: 배우는 가로등의 코드</b><div class="codeview">${stack(GEN3,"",true)}</div><p>'하루 길이'를 스스로 재어 기억하고, 기억한 것으로 판단해요. 하루 길이가 바뀌면 다시 재는 동안만 빛 센서에 기대요.</p></div>`;
+  el.innerHTML=c1+c2+(n===3?c3:"");}
+
+renderCats();renderPal();renderWS();
+
+const seeIt=el=>{const r=el.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)el.scrollIntoView({block:"center",behavior:reduce?"auto":"smooth"});};
+function dropDrag(){if(!drag)return;if(drag.started)dragEnd({pointerId:drag.id},true);drag=null;}
+$("run1").onclick=()=>{
+  dropDrag();
+  const A=analyze(prog),t=$("toast1");t.className="toast bad";
+  if(!A.hat){t.textContent="'▶ 시작하기 버튼을 클릭했을 때' 블록을 맨 위에 놓아야 프로그램이 시작돼요.";return;}
+  if(prog.length<=1){t.textContent="시작 블록 아래에 블록을 조립해 주세요.";return;}
+  if(A.emptySlot){t.textContent="'만약' 블록의 빈 육각형 칸에 판단 블록을 넣어 주세요.";return;}
+  if(A.emptyVal){t.textContent="판단 블록 왼쪽 빈칸에 센서 값 블록(감지 장치)을 넣어 주세요.";return;}
+  if(!A.on){t.textContent="전구를 켜는 블록(구동 장치)이 없어요.";return;}
+  startWorld(1);W.running=true;$("ws").classList.add("locked");
+  const k=W.dispK;$("m1Label").textContent={light:"빛 센서 값 (밝기)",sound:"소리 센서 값 (소리 크기)",temp:"온도 센서 값 (따뜻한 정도)"}[k];
+  seeIt($("sc1").parentNode.querySelector(".meters")||$("sc1"));W.mul=1;$("run1").disabled=true;$("fast1").disabled=false;$("fast1").textContent="빠르게 (2배)";
+  t.className="toast";t.textContent="사흘 동안 내 코드대로 작동하는 중이에요. 가로등이 제때 켜지는지 지켜보세요.";
+};
+function finish1(){
+  $("ws").classList.remove("locked");$("fast1").disabled=true;
+  $("run1").disabled=false;$("run1").textContent="▶ 다시 시작하기";
+  const p=Math.round(W.ok[0]/W.tot*100),t=$("toast1"),A=analyze(prog),S=A.sensors,main=A.cmps.find(c=>c.a);$("m1Score").className=p>=95?"ok":"bad";
+  sensor=S.includes("light")?"light":S[0]||"light";thr=main?main.n:0;
+  const ok=p>=95&&S.length===1&&S[0]==="light";
+  REC.s1.push({sensor,thr,p,ok,code:codeText(prog)});recSync();
+  if(ok){myProg=clone(prog);t.className="toast ok";t.textContent=`제때 켠 시간 ${p}%! 내 코드대로 가로등이 어두워지면 켜지고 밝아지면 꺼져요.`;$("next1").disabled=false;done.add(1);return;}
+  t.className="toast bad";const other=S.find(k=>k!=="light");
+  if(other==="sound"){t.textContent=`제때 켠 시간 ${p}%. 소리는 밤낮과 상관없이 커졌다 작아졌다 해요. 어두워진 것을 알아채려면 무엇을 감지해야 할까요?`;return;}
+  if(other==="temp"){t.textContent=`제때 켠 시간 ${p}%. 온도는 해가 진 뒤에도 한참 따뜻하고, 해가 뜬 뒤에도 한동안 차가워요. 어두워진 것을 바로 알아채려면 무엇을 감지해야 할까요?`;return;}
+  if(!A.decInRep){t.textContent=`제때 켠 시간 ${p}%. 가로등이 처음 한 번만 판단하고 그 뒤로는 그대로였어요. 밤낮이 바뀌는 것을 계속 지켜보게 하려면 어떤 블록이 필요할까요?`;return;}
+  if(!A.off){t.textContent=`제때 켠 시간 ${p}%. 한 번 켜진 전구가 꺼지지 않아요. 밝아지면 전구를 끄는 블록도 필요해요.`;return;}
+  if(A.wait){t.textContent=`제때 켠 시간 ${p}%. 기다리는 동안에는 센서를 확인하지 못해서 밤낮이 바뀌어도 늦게 반응해요. 기다리기 블록을 빼거나 시간을 줄여 보세요.`;return;}
+  if(W.dayT>0&&W.nightT>0&&W.onDay/W.dayT>.5&&W.offNight/W.nightT>.5){t.textContent=`제때 켠 시간 ${p}%. 밝을 때 켜지고 어두울 때 꺼져요. 비교 기호(<, >)의 방향이나 켜기·끄기 블록의 자리를 살펴보세요.`;return;}
+  t.textContent=W.onDay>W.offNight?`제때 켠 시간 ${p}%. 아직 밝은데 너무 일찍 켜지거나 늦게 꺼져요. 기준 숫자를 조금 낮춰 보세요.`:`제때 켠 시간 ${p}%. 이미 어두운데 너무 늦게 켜지거나 일찍 꺼져요. 기준 숫자를 조금 높여 보세요.`;
+}
+$("next1").onclick=()=>{dropDrag();show(2);};
+$("fast1").onclick=()=>{if(!W||!W.running)return;W.mul=W.mul===2?1:2;$("fast1").textContent=W.mul===2?"원래 빠르기로":"빠르게 (2배)";};
+
+/* 2단계 */
+$("fast2").onclick=()=>{if(W.fasted)return;REC.s2.before=[recPct(0),recPct(1)];REC.s2.base={ok:W.ok.slice(),tot:W.tot};recSync();W.fasted=true;W.day=DAY0/3;W.fastDays=0;$("fast2").disabled=true;$("toast2").className="toast";$("toast2").textContent="별이 세 배 빨리 돌기 시작했어요. 두 가로등을 지켜보세요.";};
+$("next2").onclick=()=>{const b=REC.s2.base,dt=b?W.tot-b.tot:0;REC.s2.after=dt>0?[0,1].map(i=>Math.round((W.ok[i]-b.ok[i])/dt*100)+"%"):[recPct(0),recPct(1)];show(3);};
+
+/* 3단계 */
+$("cloud3").onclick=()=>{if(W.cloudX!=null)return;W.cloudX=-160;W.cloudMsg=false;W.cloudDay=false;};
+$("fast3").onclick=()=>{W.fastCount=(W.fastCount||0)+1;if(W.fastCount>2)return;if(W.fastCount===1){REC.s3.before=[recPct(0),recPct(1),recPct(2)];recSync();}if(W.fastCount===2)$("fast3").disabled=true;const newDay=W.fastCount===1?DAY0/5:DAY0/7;W.day=newDay;W.fasted=true;W.g3.learning=true;W.g3.changedAt=W.t;$("toast3").className="toast";$("toast3").textContent="별이 더 빨라졌어요. 3세대는 하루 길이를 다시 재는 동안 빛 센서로 판단하다가, 새 길이를 배우면 스스로 일정을 바꿔요.";};
+$("next3").onclick=()=>{goFinal();};
+function goFinal(){done.add(3);const s=scores3||["-","-","-"];REC.s3.final=s.slice();$("f1").textContent=s[0];$("f2").textContent=s[1];$("f3").textContent=s[2];show(4);done.add(4);}
+
+/* 처음부터 */
+let resetArm=0;
+$("reset").onclick=()=>{
+  if(Date.now()-resetArm>4000){resetArm=Date.now();$("reset").textContent="정말 처음부터 할까요? 한 번 더 누르세요";setTimeout(()=>{$("reset").textContent="처음부터 다시";},4000);return;}
+  resetArm=0;$("reset").textContent="처음부터 다시";resetAll();
+};
+function resetAll(){done.clear();sensor="";thr=70;if(drag){if(drag.g)drag.g.remove();drag=null;}document.querySelectorAll(".ghost").forEach(g=>g.remove());prog=[mk("hat")];myProg=null;$("ws").classList.remove("locked","dragging");renderWS();$("m1Label").textContent="센서 값";
+  $("run1").textContent="▶ 시작하기";$("run1").disabled=false;$("fast1").disabled=true;$("next1").disabled=true;$("next2").disabled=true;$("next3").disabled=true;$("fast2").disabled=false;["toast1","toast2","toast3"].forEach(i=>{$(i).textContent="";$(i).className="toast";});scores3=null;recClear();show(1);}
+
+/* 선생님 바로가기: 학생용 주소(github.io)에서는 ?teacher 를 붙였을 때만 보여요 */
+/* 선생님 화면: github.io에서는 ?teacher 와 비밀번호(teacher-lock.js)가 있어야 보여요. 잠금 파일이 없는 사본에서는 github.io가 아니면 보여요. */
+if(window.LP_TEACHER!==undefined?window.LP_TEACHER:!/github\.io$/.test(location.hostname))$("tbar").hidden=false;
+$("tbar").onclick=e=>{const b=e.target.closest("button");if(!b)return;const j=b.dataset.j;resetAll();
+  sensor="light";thr=25;prog=DEF();myProg=DEF();renderWS();
+  if(j==="1")return;done.add(1);$("next1").disabled=false;
+  if(j==="2"){show(2);return;}
+  done.add(2);if(j==="3"){show(3);return;}
+  scores3=["40% (예시)","90% (예시)","98% (예시)"];goFinal();};
+show(1);
+/* 수업 중 실수로 새로 고침하거나 나가지 않도록 */
+let touched=false;document.addEventListener("pointerdown",()=>{touched=true;},{once:true,capture:true});
+window.addEventListener("beforeunload",e=>{if(touched){e.preventDefault();e.returnValue="";}});
+
+/* 질문 먼저(12월 16일 수업에서 교사 제안): 정보가 많은 화면에서 '다음'만 누르다 워크북 질문을 놓치지 않게,
+   질문이 있는 단계에 처음 들어갈 때 그 단계 질문 하나만 먼저 보여 줘요. 활동 중에는 위쪽 띠로 계속 보여요.
+   다시 들어가거나 선생님 바로가기로 들어갈 때는 띠만 보여요. 질문이 없는 단계는 그대로예요 */
+const QS={"1": ["1단계를 시작하기 전에", "이 단계를 마치면 워크북 19쪽 [활동 3] [1단계] 질문에 답해요. 먼저 읽고, 생각하면서 해 봐요.", "내가 설계한 '저절로 켜지는 가로등(2세대 가로등)'은 무엇을 감지하고 판단하며 어떻게 움직이나요? (감지 장치, 제어 장치, 구동 장치)"], "2": ["2단계를 시작하기 전에", "이 단계를 마치면 워크북 19쪽 [활동 3] [2단계] 질문에 답해요. 먼저 읽고, 생각하면서 해 봐요.", "별이 빨라졌을 때 '가로등 켜는 사람(1세대 가로등)'과 2세대 가로등은 어떻게 달랐나요?"], "3": ["3단계를 시작하기 전에", "이 단계를 마치면 워크북 19쪽 [활동 3] [3단계] 질문에 답해요. 먼저 읽고, 생각하면서 해 봐요.", "구름이 지나갈 때 2세대와 3세대 가로등은 어떻게 달랐나요? 그런 차이가 생긴 까닭은 무엇일까요?"]};
+const seenQ=new Set();let gateOff=false,qCur=null,gateQueue=null;
+const QHOOK={open(){cancelAnimationFrame(raf);},go(n){startWorld(Number(n));}};
+function qInstant(){return typeof instant!=="undefined"&&instant;}
+function gateSync(n){qCur=String(n);const q=QS[qCur],st=$("step"+qCur),band=$("qband");if(!st)return false;
+  if(!q){$("qgate").hidden=true;band.hidden=true;return false;}
+  $("qbandT").textContent=q[2];const h=st.querySelector(":scope > h2");if(h)h.after(band);else st.prepend(band);
+  const open=!gateOff&&!qInstant()&&!seenQ.has(qCur);
+  $("qgate").hidden=!open;st.hidden=open;band.hidden=open;
+  if(open){$("qgTitle").textContent=q[0];$("qgLbl").textContent=q[1];$("qgText").textContent=q[2];QHOOK.open(qCur);}
+  return open;}
+/* 질문 화면이 떠 있는 동안에는 단계의 움직임을 미뤘다가, 시작하기를 누르면 이어서 해요 */
+function afterGate(fn){if(!$("qgate").hidden)gateQueue=fn;else fn();}
+{const _show=show;show=function(n){_show(n);gateSync(n);};}
+{const _reset=resetAll;resetAll=function(){seenQ.clear();gateQueue=null;return _reset.apply(this,arguments);};}
+$("qGo").onclick=()=>{seenQ.add(qCur);gateSync(qCur);const f=gateQueue;gateQueue=null;QHOOK.go(qCur);if(f)f();$("step"+qCur).scrollIntoView({block:"start"});};
+(function(){const wrap=o=>async function(e){gateOff=true;try{return await o.call(this,e);}finally{gateOff=false;if(qCur){seenQ.add(qCur);gateSync(qCur);}}};
+  const tb=$("tbar");if(tb.onclick)tb.onclick=wrap(tb.onclick);tb.querySelectorAll("[data-j]").forEach(b=>{if(b.onclick)b.onclick=wrap(b.onclick);});})();
+gateSync(1);
+</script>
+</body>
+</html>
