@@ -134,7 +134,7 @@ h1 .trial{font-family:var(--body);font-size:.8rem;font-weight:400;color:var(--pa
 .palitem{display:inline-flex;touch-action:none}
 .ws{position:relative;background-color:#f7f9fd;background-image:radial-gradient(#d9dfea 1.2px,transparent 1.2px);background-size:18px 18px;padding:16px 14px 40px;overflow:auto;min-height:320px;touch-action:pan-y}
 .ws .wshint{position:absolute;right:10px;bottom:8px;font-size:.78rem;color:#8a93a3;margin:0;pointer-events:none}
-.ws.locked{opacity:.6}
+.ws.locked{} /* 실행 중에는 지나가는 갈래 밝히기로 보여 주므로 전체를 흐리게 하지 않아요 */
 .ws.locked::after{content:"프로그램이 실행 중이에요";position:absolute;top:8px;right:10px;font-size:.8rem;background:#fff;border:1px solid #cfd6e2;border-radius:8px;padding:2px 8px;color:#556}
 .stack{display:flex;flex-direction:column;align-items:flex-start}
 .dz{height:5px;min-width:150px;width:100%;border-radius:4px;transition:height .1s}
@@ -184,6 +184,16 @@ h1 .trial{font-family:var(--body);font-size:.8rem;font-weight:400;color:var(--pa
 .codecard .memo{background:#fff8e1;border:1px dashed #d9b75a;border-radius:8px;padding:10px;font-family:var(--display);font-size:1.15rem;line-height:1.4;color:#5a4520}
 .codecard p{margin:0;font-size:.85rem;color:#5b6474;word-break:keep-all}
 .codeview .blk,.codeview .cblk{cursor:default}
+/* 실행 중: 지금 지나가는 갈래만 선명하게, 나머지는 흐리게 */
+.blk.stmt,.cblk>.hd,.cblk>.md,.cblk>.ft,.cblk>.mouth{transition:filter .25s,opacity .25s,border-color .25s}
+.blk.off,.cblk.off>.hd,.cblk.off>.md,.cblk.off>.ft,.cblk.elseoff>.md{filter:grayscale(1);opacity:.32}
+.cblk.off>.mouth{border-left-color:rgba(150,160,170,.35)}
+.blk.now{outline:3px solid #ffd54a;outline-offset:1px}
+.sv{display:inline-block;min-width:2.1em;text-align:center;background:#fff;color:#00807c;border-radius:9px;padding:0 5px;font-size:.85em}
+.ck{display:inline-flex;align-items:center;justify-content:center;width:1.35em;height:1.35em;border-radius:50%;background:#fff;font-size:.85em;font-weight:800}
+.ck.y{color:#13853f}.ck.n{color:#c62828}
+#ws .sv:empty,#ws .ck:empty,#codes3 .sv,#codes3 .ck{display:none}
+.codeview .ck:empty{visibility:hidden}
 .codeview .blk,.codeview .cblk>.hd,.codeview .cblk>.md{font-size:.82rem;padding:6px 8px;white-space:normal;word-break:keep-all}
 .codeview .blk.bool{padding:6px 14px;max-width:200px}
 .codeview .blk.val,.codeview .blk.hw,.codeview .blk.hat,.codeview .cblk>.hd>.blk.bool:has(.val){white-space:nowrap}
@@ -458,7 +468,7 @@ function startWorld(n){cancelAnimationFrame(raf);if(n===4){return;}if(n===3)$("f
   const labels=n===1?["내 자동 가로등"]:n===2?["1세대","2세대"]:["1세대","2세대","3세대"];
   W=newWorld(n);if(n===3){W.day=DAY0/3;W.g3.P=DAY0/3;} /* 3단계는 2단계에서 세 배 빨라진 별 그대로 시작해요 */
   /* 2세대 가로등은 블록 프로그램대로 움직여요: 1단계는 지금 조립한 코드, 2·3단계는 1단계에서 성공한 내 코드 */
-  W.run=makeRunner(n===1?prog:(myProg||DEF()));W.dispK=n===1?dispSensor(prog):"light";W.badOn=0;W.badOff=0;W.dayT=0;W.nightT=0;W.onDay=0;W.offNight=0;
+  W.prog=n===1?prog:(myProg||DEF());W.run=makeRunner(W.prog);W.dispK=n===1?dispSensor(prog):"light";W.badOn=0;W.badOff=0;W.dayT=0;W.nightT=0;W.onDay=0;W.offNight=0;
   if(n===2||n===3)renderCodes(n);
   W.S=buildScene($("sc"+n),labels);frame(performance.now(),true);
   if(n===1){$("m1Day").textContent="0 / 3";$("m1Score").textContent="-";$("m1Score").className="";}
@@ -510,6 +520,9 @@ function draw(){
     P.sweat.setAttribute("opacity",W.fat>0.1?1:0);const bob=Math.abs(Math.sin(W.t*7))*2;P.sweat.setAttribute("transform",`translate(${bob} ${-bob})`);
     const bub=$("bub"+W.n);if(bub){if(W.bubT>0){bub.classList.add("on");bub.style.left=`${(P.px-14)/640*100}%`;}else bub.classList.remove("on");}}
   const pct=i=>W.tot>0?Math.round(W.ok[i]/W.tot*100)+"%":"-";
+  /* 1단계 실행 중과 2단계 2세대 코드: 지금 지나가는 갈래를 밝혀요 (3단계는 학생이 스스로 까닭을 찾도록 밝히지 않아요) */
+  if(W.n===1){if(W.running){hlApply($("ws"),W.run);W.hl=true;}else if(W.hl){hlClear($("ws"));W.hl=false;}}
+  if(W.n===2)hlApply($("codes2"),W.run);
   if(W.n===1){$("m1Val").textContent=v.v==null?"-":Math.round(v.v);$("m1Lamp").textContent=v.ons[0]?"켜짐":"꺼짐";
     $("m1Lamp").className=v.need===undefined?"":(v.ons[0]!==v.need?"bad":"ok");
     $("m1Score").textContent=pct(0);$("m1Day").textContent=`${Math.min(3,W.days)} / 3`;}
@@ -545,6 +558,9 @@ let prog=[mk("hat")],curCat="start",myProg=null;
 const KEYMAP={b:"b",t:"th",e:"el",c:"c",a:"a"};
 function resolve(p){const tk=p.split(".");let h={r:prog},k="r";for(let i=1;i<tk.length;i++){h=h[k];k=/^\d+$/.test(tk[i])?+tk[i]:KEYMAP[tk[i]];}return{h,k};}
 const getNode=p=>{const r=resolve(p);return r.h[r.k];};
+/* 실행 중 밝히기용 블록 번호 */
+const HID=new WeakMap(),HN=new Map();let hidN=0;
+const hid=n=>{if(!HID.has(n)){HID.set(n,++hidN);HN.set(hidN,n);}return HID.get(n);};
 
 /* 블록 그리기 (ro: 읽기만, 코드 보기용) */
 const num=(v,ro,mn,mx)=>`<input class="num" type="number" inputmode="numeric" min="${mn}" max="${mx}" value="${v}" aria-label="숫자"${ro?" disabled":""}>`;
@@ -553,17 +569,18 @@ const dz=(p,i)=>`<div class="dz" data-drop="s" data-p="${p}" data-i="${i}"></div
 function stack(L,p,ro){let h=`<div class="stack">`;L.forEach((n,i)=>{if(!ro)h+=dz(p,i);h+=bHTML(n,`${p}.${i}`,ro);});if(!ro)h+=dz(p,L.length);return h+`</div>`;}
 const slotB=(c,p,ro)=>c?bHTML(c,p,ro):`<span class="slot bool"${ro?"":` data-drop="b" data-p="${p}"`}></span>`;
 const slotV=(a,p,ro)=>a?bHTML(a,p,ro):`<span class="slot val"${ro?"":` data-drop="v" data-p="${p}"`}></span>`;
-function bHTML(n,p,ro){const d=ro?"":` data-p="${p}"`;
+function bHTML(n,p,ro){const d=(ro?"":` data-p="${p}"`)+(/^(hat|repeat|if|ifelse|wait|on|off|cs)$/.test(n.t)?` data-h="${hid(n)}"`:"");
+  const ck=`<span class="ck" data-ck="${hid(n)}"></span>`;
   switch(n.t){
   case"hat":return`<div class="blk stmt start hat"${d}><span class="ic">▶</span>시작하기 버튼을 클릭했을 때</div>`;
   case"repeat":return`<div class="cblk flow"${d}><div class="hd">계속 반복하기 <span class="ic">↻</span></div><div class="mouth">${stack(n.b,p+".b",ro)}</div><div class="ft"></div></div>`;
-  case"if":return`<div class="cblk flow"${d}><div class="hd">만약 ${slotB(n.c,p+".c",ro)} (이)라면</div><div class="mouth">${stack(n.th,p+".t",ro)}</div><div class="ft"></div></div>`;
-  case"ifelse":return`<div class="cblk flow"${d}><div class="hd">만약 ${slotB(n.c,p+".c",ro)} (이)라면</div><div class="mouth">${stack(n.th,p+".t",ro)}</div><div class="md">아니면</div><div class="mouth">${stack(n.el,p+".e",ro)}</div><div class="ft"></div></div>`;
+  case"if":return`<div class="cblk flow"${d}><div class="hd">만약 ${slotB(n.c,p+".c",ro)}${ck} (이)라면</div><div class="mouth">${stack(n.th,p+".t",ro)}</div><div class="ft"></div></div>`;
+  case"ifelse":return`<div class="cblk flow"${d}><div class="hd">만약 ${slotB(n.c,p+".c",ro)}${ck} (이)라면</div><div class="mouth">${stack(n.th,p+".t",ro)}</div><div class="md">아니면</div><div class="mouth">${stack(n.el,p+".e",ro)}</div><div class="ft"></div></div>`;
   case"wait":return`<div class="blk stmt flow"${d}>${num(n.n,ro,1,10)} 초 기다리기 <span class="ic">⏱</span></div>`;
   case"on":return`<div class="blk stmt hw"${d}>전구 켜기 <span class="ic">●</span></div>`;
   case"off":return`<div class="blk stmt hw"${d}>전구 끄기 <span class="ic">○</span></div>`;
   case"cmp":return`<div class="blk bool judge"${d}>${slotV(n.a,p+".a",ro)} ${opSel(n.op,ro)} ${num(n.n,ro,0,100)}</div>`;
-  case"sensor":return`<div class="blk val hw"${d}>${SLABEL[n.k]}</div>`;
+  case"sensor":return`<div class="blk val hw"${d}>${SLABEL[n.k]} <b class="sv" data-sv="${n.k}"></b></div>`;
   case"cb":return`<div class="blk bool judge">${n.s}</div>`;
   case"cs":return`<div class="blk stmt ${n.cls||"data"}">${n.s}</div>`;}
   return"";}
@@ -574,7 +591,7 @@ $("cats").onclick=e=>{const b=e.target.closest(".cat");if(!b)return;curCat=b.dat
 const locked=()=>!!(W&&W.n===1&&W.running);
 
 /* 숫자·비교 기호 고치기 */
-function onEdit(e){const blk=e.target.closest("[data-p]");if(!blk||locked())return;const n=getNode(blk.dataset.p);if(!n)return;
+function onEdit(e){const blk=e.target.closest("[data-p]");if(!blk||locked())return;let n;try{n=getNode(blk.dataset.p);}catch(_){return;}if(!n||!n.t)return; /* 화면이 막 바뀌는 순간 지난 자리를 가리키면 무시해요 */
   if(e.target.classList.contains("num")){const v=parseInt(e.target.value,10);if(!isNaN(v))n.n=clamp(v,+e.target.min,+e.target.max);}
   else if(e.target.classList.contains("op"))n.op=e.target.value;}
 $("ws").addEventListener("input",onEdit);$("ws").addEventListener("change",e=>{onEdit(e);if(e.target.classList.contains("num"))renderWS();});
@@ -632,16 +649,28 @@ window.addEventListener("pointerup",e=>dragEnd(e,false));
 window.addEventListener("pointercancel",e=>dragEnd(e,true));
 
 /* 블록 프로그램 실행기: 계속 반복하기는 한 바퀴마다 다음 순간으로 넘어가요 */
-function* runL(L,P){for(const n of L)yield* runN(n,P);}
-function* runN(n,P){switch(n.t){
-  case"repeat":while(true){yield* runL(n.b,P);yield 0;}
-  case"if":if(cond(n.c,P))yield* runL(n.th,P);return;
-  case"ifelse":if(cond(n.c,P))yield* runL(n.th,P);else yield* runL(n.el,P);return;
-  case"wait":{let left=n.n;while(left>0){yield 0;left-=P.dt;}return;}
-  case"on":P.on=true;return;case"off":P.on=false;return;}}
+function* runL(L,P,inR){for(const n of L)yield* runN(n,P,inR);}
+/* 지금 지나가는 길: 반복 한 바퀴 안에서 실행된 블록(P.act)과 '만약'의 판단 결과(P.res)를 남겨요 */
+const DESC=new WeakMap();
+function descOf(n){if(!DESC.has(n)){const o=[];const w=x=>{if(!x||typeof x!=="object")return;if(Array.isArray(x)){x.forEach(w);return;}o.push(x);w(x.b);w(x.th);w(x.el);w(x.c);w(x.a);};w(n.b);DESC.set(n,o);}return DESC.get(n);}
+function* runN(n,P,inR){P.act.add(n);switch(n.t){
+  case"repeat":while(true){for(const d of descOf(n)){P.act.delete(d);P.res.delete(d);}yield* runL(n.b,P,true);yield 0;}
+  case"if":{const r=cond(n.c,P);P.res.set(n,r);if(r)yield* runL(n.th,P,inR);break;}
+  case"ifelse":{const r=cond(n.c,P);P.res.set(n,r);if(r)yield* runL(n.th,P,inR);else yield* runL(n.el,P,inR);break;}
+  case"wait":{let left=n.n;P.wait=n;while(left>0){yield 0;left-=P.dt;}P.wait=null;break;}
+  case"on":P.on=true;break;case"off":P.on=false;break;}
+  if(!inR)P.act.delete(n);}
 function cond(c,P){if(!c||c.t!=="cmp"||!c.a)return false;const v=P.vals[c.a.k];return c.op==="<"?v<c.n:v>c.n;}
-function makeRunner(L){const P={on:false,dt:0,vals:{},done:false};P.gen=runL(L[0]&&L[0].t==="hat"?L.slice(1):[],P);return P;}
+function makeRunner(L){const P={on:false,dt:0,vals:{},done:false,act:new Set(),res:new Map(),wait:null};P.gen=runL(L[0]&&L[0].t==="hat"?L.slice(1):[],P,false);return P;}
 function tickRunner(P,dt,vals){P.dt=dt;P.vals=vals;if(P.done)return;if(P.gen.next().done)P.done=true;}
+function hlApply(root,P){if(!root)return;
+  root.querySelectorAll("[data-h]").forEach(el=>{const n=HN.get(+el.dataset.h);if(!n)return;const on=n.t==="hat"?!P.done:P.act.has(n);
+    el.classList.toggle("off",!on);if(n.t==="ifelse")el.classList.toggle("elseoff",on&&P.res.get(n)!==false);el.classList.toggle("now",P.wait===n);});
+  root.querySelectorAll("[data-ck]").forEach(el=>{const n=HN.get(+el.dataset.ck),r=n&&P.act.has(n)?P.res.get(n):undefined,t=r===undefined?"":r?"✓":"✗";
+    if(el.textContent!==t){el.textContent=t;el.className="ck"+(t?(r?" y":" n"):"");}});
+  root.querySelectorAll("[data-sv]").forEach(el=>{const v=P.vals[el.dataset.sv],t=v==null?"":String(Math.round(v));if(el.textContent!==t)el.textContent=t;});}
+function hlClear(root){if(!root)return;root.querySelectorAll(".off,.elseoff,.now").forEach(el=>el.classList.remove("off","elseoff","now"));
+  root.querySelectorAll("[data-ck],[data-sv]").forEach(el=>{el.textContent="";if(el.dataset.ck)el.className="ck";});}
 
 /* 조립한 코드 살펴보기 */
 function analyze(L){const A={hat:!!(L[0]&&L[0].t==="hat"),cmps:[],on:false,off:false,decInRep:false,emptySlot:false,emptyVal:false};
@@ -663,7 +692,7 @@ const GEN3=[{t:"hat"},{t:"repeat",b:[
     el:[{t:"ifelse",c:{t:"cb",s:"기억한 '하루 길이'로 보면 지금은 밤인가요?"},th:[{t:"on"}],el:[{t:"off"}]}]}]}];
 function renderCodes(n){const el=$("codes"+n);if(!el)return;
   const c1=`<div class="codecard"><b>1세대: 가로등 켜는 사람</b><div class="memo">명령 쪽지<br>"해가 지면 켜고, 해가 뜨면 꺼라."</div><p>사람이 명령대로 직접 켜고 꺼요. 별이 빨라지면 켜고 끄는 일이 잦아져 점점 늦어지고 지쳐요.</p></div>`;
-  const c2=`<div class="codecard"><b>2세대: 내가 만든 코드</b><div class="codefit"><div class="codeview">${stack(myProg||DEF(),"",true)}</div></div><p>센서 값을 계속 확인해서 켜고 꺼요. 정해 둔 기준대로만 판단해요.</p></div>`;
+  const c2=`<div class="codecard"><b>2세대: 내가 만든 코드</b><div class="codefit"><div class="codeview">${stack((W&&W.prog)||myProg||DEF(),"",true)}</div></div><p>센서 값을 계속 확인해서 켜고 꺼요. 정해 둔 기준대로만 판단해요.</p></div>`;
   const c3=`<div class="codecard"><b>3세대: 배우는 가로등의 코드</b><div class="codefit"><div class="codeview">${stack(GEN3,"",true)}</div></div><p>'하루 길이'를 스스로 재어 기억하고, 기억한 것으로 판단해요. 하루 길이가 바뀌면 다시 재는 동안만 빛 센서에 기대요.</p></div>`;
   el.innerHTML=c1+c2+(n===3?c3:"");requestAnimationFrame(fitCodes);}
 /* 코드가 칸보다 넓으면 칸 너비에 꼭 맞게 줄여요 */
