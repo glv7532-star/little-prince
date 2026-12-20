@@ -122,6 +122,10 @@ html,body{overscroll-behavior-y:contain}
 .recsec p{margin:0;font-size:.95rem;word-break:keep-all}
 .recsec ul{margin:0;padding-left:1.2em;font-size:.95rem;word-break:keep-all}
 .recsec .ok{color:var(--ok)}.recsec .no{color:var(--bad)}
+/* 이야기(가로등 켜는 사람과 어린 왕자) */
+.comic{width:100%;max-width:560px;height:auto;display:block;margin:0 auto;border-radius:16px}
+.cap{margin:0;text-align:center;font-size:.98rem;word-break:keep-all}
+.introdots{display:flex;justify-content:center;gap:6px}.introdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.introdots i.on{background:var(--accent)}
 </style>
 <script src="../teacher-lock.js"></script>
 <script src="../open-dates.js"></script>
@@ -129,10 +133,10 @@ html,body{overscroll-behavior-y:contain}
 <body>
 
 <div class="wrap">
-  <div class="tbar" id="tbar" hidden><b>선생님 바로가기</b><button data-j="1">1단계</button><button data-j="2">2단계</button><button data-j="3">3단계</button><button data-j="4">마무리</button><a class="tbar-home" href="https://glv7532-star.github.io/little-prince/?teacher">차시 목록으로</a></div>
+  <div class="tbar" id="tbar" hidden><b>선생님 바로가기</b><button data-j="0">이야기</button><button data-j="1">1단계</button><button data-j="2">2단계</button><button data-j="3">3단계</button><button data-j="4">마무리</button><a class="tbar-home" href="https://glv7532-star.github.io/little-prince/?teacher">차시 목록으로</a></div>
   <header>
     <h1>저절로 켜지는 가로등</h1>
-    <p class="lead">가로등 켜는 사람은 "명령이야"라며 1분마다 불을 켜고 꺼요. 별이 점점 빨리 도는데 명령은 그대로라서 쉴 틈이 없지요. 이 일을 대신할 가로등을 만들어 볼까요?</p>
+    <p class="lead">어린 왕자가 만난 가로등 켜는 사람을 도와줄 가로등을 만들어 봐요.</p>
   </header>
 
   <nav class="steps" aria-label="단계">
@@ -144,6 +148,14 @@ html,body{overscroll-behavior-y:contain}
   <button class="recbtn" id="recOpen" hidden>📋 내 기록 보기</button>
 
   <!-- 1단계 -->
+  <!-- 이야기: 1단계 질문 화면 전에 한 번 -->
+  <section class="card" id="intro" hidden>
+    <h2>가로등 켜는 사람의 별</h2>
+    <svg class="comic" id="introComic" viewBox="0 0 396 300" role="img" aria-label="가로등 켜는 사람과 어린 왕자의 대화"></svg>
+    <p class="cap" id="introCap"></p>
+    <div class="introdots" id="introDots" aria-hidden="true"></div>
+    <div class="row" style="justify-content:center"><button class="btn" id="introPrev">◀ 앞으로</button><button class="btn primary" id="introNext">▶ 다음</button></div>
+  </section>
   <!-- 질문 먼저: 질문이 있는 단계에 처음 들어갈 때 이 화면이 먼저 나와요 -->
   <section class="card qgate" id="qgate" hidden>
     <h2 id="qgTitle"></h2>
@@ -193,10 +205,10 @@ html,body{overscroll-behavior-y:contain}
   <!-- 2단계 -->
   <section class="card" id="step2" hidden>
     <h2>별이 빨라지면 어떻게 될까?</h2>
-    <p class="note">왼쪽은 '해가 지면 켜고, 해가 뜨면 꺼라'라는 명령을 그대로 지키는 가로등 켜는 사람(1세대), 오른쪽은 내가 설계한 자동 가로등(2세대)이에요. 하루가 두어 번 지나는 것을 본 다음 '별이 빨라진다'를 눌러 보세요.</p>
-    <div class="scwrap"><svg class="scene" id="sc2" viewBox="0 0 640 230" role="img" aria-label="두 가로등이 있는 작은 별"></svg><div class="bubble" id="bub2">아, 힘들어… 하지만 명령이니 어쩔 수 없지…</div></div>
+    <p class="note">왼쪽은 '해가 지면 켜고, 해가 뜨면 꺼라'라는 규칙을 그대로 지키는 가로등 켜는 사람(1세대), 오른쪽은 내가 설계한 자동 가로등(2세대)이에요. 하루가 두어 번 지나는 것을 본 다음 '별이 빨라진다'를 눌러 보세요.</p>
+    <div class="scwrap"><svg class="scene" id="sc2" viewBox="0 0 640 230" role="img" aria-label="두 가로등이 있는 작은 별"></svg><div class="bubble" id="bub2">아, 힘들어… 하지만 규칙이니 어쩔 수 없지…</div></div>
     <div class="scores">
-      <div class="sc g1"><span>1세대: 가로등 켜는 사람</span><b id="s2a">-</b><i>명령대로 해가 지면 켜고 해가 뜨면 꺼요</i></div>
+      <div class="sc g1"><span>1세대: 가로등 켜는 사람</span><b id="s2a">-</b><i>규칙대로 해가 지면 켜고 해가 뜨면 꺼요</i></div>
       <div class="sc g2"><span>2세대: 내 자동 가로등</span><b id="s2b">-</b><i>빛을 감지해서 켜요</i></div>
     </div>
     <div class="row">
@@ -211,9 +223,9 @@ html,body{overscroll-behavior-y:contain}
   <section class="card" id="step3" hidden>
     <h2>스스로 배우는 3세대 가로등</h2>
     <p class="note">3세대 가로등은 날마다 하루의 길이를 재어서 배워요. '구름이 지나간다'와 '별이 더 빨라진다'를 눌러 세 가로등을 비교해 보세요.</p>
-    <div class="scwrap"><svg class="scene" id="sc3" viewBox="0 0 640 230" role="img" aria-label="세 가로등이 있는 작은 별"></svg><div class="bubble" id="bub3">아, 힘들어… 하지만 명령이니 어쩔 수 없지…</div></div>
+    <div class="scwrap"><svg class="scene" id="sc3" viewBox="0 0 640 230" role="img" aria-label="세 가로등이 있는 작은 별"></svg><div class="bubble" id="bub3">아, 힘들어… 하지만 규칙이니 어쩔 수 없지…</div></div>
     <div class="scores">
-      <div class="sc g1"><span>1세대: 가로등 켜는 사람</span><b id="s3a">-</b><i>명령대로 해가 지면 켜고 해가 뜨면 꺼요</i></div>
+      <div class="sc g1"><span>1세대: 가로등 켜는 사람</span><b id="s3a">-</b><i>규칙대로 해가 지면 켜고 해가 뜨면 꺼요</i></div>
       <div class="sc g2"><span>2세대: 내 자동 가로등</span><b id="s3b">-</b><i>빛을 감지해서 켜요</i></div>
       <div class="sc g3"><span>3세대: 배우는 가로등</span><b id="s3c">-</b><i id="s3cState">하루 길이를 알고 있어요</i></div>
     </div>
@@ -232,16 +244,11 @@ html,body{overscroll-behavior-y:contain}
     <div class="tablebox"><table>
       <thead><tr><th>세대</th><th>어떻게 일하나요?</th><th>제때 켠 시간</th></tr></thead>
       <tbody>
-        <tr><td>1세대</td><td>주어진 명령대로만 움직여요. 별이 빨라져도 명령을 바꾸지 못해서, 점점 늦어지고 지쳐요.</td><td id="f1">-</td></tr>
+        <tr><td>1세대</td><td>주어진 규칙대로만 움직여요. 별이 빨라져도 규칙을 바꾸지 못해서, 점점 늦어지고 지쳐요.</td><td id="f1">-</td></tr>
         <tr><td>2세대</td><td>센서로 주변을 감지해서 반응해요. 하지만 구름처럼 헷갈리는 상황에는 속기도 해요.</td><td id="f2">-</td></tr>
         <tr><td>3세대</td><td>경험으로 스스로 배워서 판단하고, 상황이 바뀌면 일하는 방법을 바꿔요.</td><td id="f3">-</td></tr>
       </tbody>
     </table></div>
-    <ol class="ask">
-      <li>구름이 지나갈 때 2세대와 3세대 가로등은 어떻게 달랐나요? 왜 그랬을까요?</li>
-      <li>로봇 청소기의 기능 중 '정해진 시간에 청소 시작하기', '벽에 부딪히면 방향 바꾸기', '집 구조를 기억해서 청소 길을 스스로 바꾸기'는 각각 몇 세대의 모습일까요?</li>
-    </ol>
-    <p class="quote">한 로봇 안에도 여러 세대의 기능이 함께 들어 있을 수 있어요. 가로등 켜는 사람의 별에는 어떤 로봇이 필요할지 처방전에 써 보세요.</p>
     <p class="closing">가로등 켜는 사람에게 필요한 건 쉬지 않는 손이 아니라,<br>스스로 알아채고 판단하는 눈과 머리였어요.</p>
   </section>
 
@@ -287,7 +294,7 @@ function recOpen(focus){
   const g2=a=>`1세대 ${a[0]} · 2세대 ${a[1]}`,g3=a=>`1세대 ${a[0]} · 2세대 ${a[1]} · 3세대 ${a[2]}`;
   let h="";
   if(REC.s1.length)h+=sec(1,"1단계 · 가로등 설계하기",`<ul>${REC.s1.map((r,i)=>`<li>${REC.s1.length>1?`${i+1}번째 작동: `:""}감지 장치 ${SNAME[r.sensor]} · 제어 장치 "${SWORD[r.sensor]} ${r.thr}보다 ${r.sensor==="sound"?"작으면":"낮으면"} 켜요" · 구동 장치 전구 → <span class="${r.ok?"ok":"no"}">${r.p}%${r.ok?" (성공)":""}</span></li>`).join("")}</ul>`);
-  if(A.before||A.after)h+=sec(2,"2단계 · 별이 빨라진다",(A.before?`<p>별이 빨라지기 전: ${g2(A.before)}</p>`:"")+(A.after?`<p>별이 세 배 빨라진 뒤 동안만 세면: ${g2(A.after)}</p>`:"")+(A.after?`<p>1세대는 명령은 잘 지키지만, 별이 빨라질수록 켜고 끄는 일이 잦아져서 점점 늦어지고 지쳤어요. 2세대는 지치지 않고 빛을 감지해서 바로 켜고 껐어요.</p>`:""));
+  if(A.before||A.after)h+=sec(2,"2단계 · 별이 빨라진다",(A.before?`<p>별이 빨라지기 전: ${g2(A.before)}</p>`:"")+(A.after?`<p>별이 세 배 빨라진 뒤 동안만 세면: ${g2(A.after)}</p>`:"")+(A.after?`<p>1세대는 규칙은 잘 지키지만, 별이 빨라질수록 켜고 끄는 일이 잦아져서 점점 늦어지고 지쳤어요. 2세대는 지치지 않고 빛을 감지해서 바로 켜고 껐어요.</p>`:""));
   if(B.before||B.cloud||B.final)h+=sec(3,"3단계 · 스스로 배우는 가로등",(B.before?`<p>별이 더 빨라지기 전: ${g3(B.before)}</p>`:"")+
     (B.cloud?`<p>낮에 구름이 지나갈 때: 2세대는 어두워졌다고 생각해서 켜졌고, 3세대는 아직 낮인 걸 알고 꺼진 채로 있었어요.</p>`:"")+
     (B.learned?`<p>별이 더 빨라진 뒤: 3세대는 하루 길이를 다시 재는 동안 빛 센서로 판단하다가, 새 길이를 배워서 스스로 일정을 바꿨어요.</p>`:"")+
@@ -425,7 +432,7 @@ function step(dt){
     const g=W.g3,measured=W.t-g.lastSunrise;
     if(g.lastSunrise>0&&g.changedAt>=0&&g.lastSunrise>=g.changedAt){g.P=measured;g.learning=false;g.changedAt=-1;if(W.n===3)REC.s3.learned=true;}
     g.lastSunrise=W.t;g.anchor=W.t;}
-  /* 1세대: 사람이 하늘을 보고 명령대로 켜고 꺼요. 다만 막대를 들기까지 시간이 걸리고, 지칠수록 더 늦어요 */
+  /* 1세대: 사람이 하늘을 보고 규칙대로 켜고 꺼요. 다만 막대를 들기까지 시간이 걸리고, 지칠수록 더 늦어요 */
   const want1=light<NEED;if(want1!==W.on1){W.lag1+=dt;if(W.lag1>=0.15+W.fat){W.on1=want1;W.lag1=0;if(W.day<DAY0-0.01)W.fat=Math.min(0.55,W.fat+0.05);}}else W.lag1=0;
   if(W.day>=DAY0-0.01)W.fat=Math.max(0,W.fat-dt*0.05);
   const on1=W.on1;
@@ -451,7 +458,7 @@ function draw(){
     $("m1Score").textContent=pct(0);$("m1Day").textContent=`${Math.min(3,W.days)} / 3`;}
   if(W.n===2){$("s2a").textContent=pct(0);$("s2b").textContent=pct(1);
     $("hint2").textContent=!W.fasted?"'별이 빨라진다'를 누르면 다음 단계로 갈 수 있어요.":W.fastDays<2?`별이 빨라진 뒤 하루가 두 번 지나면 넘어갈 수 있어요. (${W.fastDays} / 2)`:"";
-    if(W.fasted&&W.fastDays>=2&&$("next2").disabled){$("next2").disabled=false;done.add(2);$("toast2").textContent="1세대는 명령은 잘 지키지만, 별이 빨라질수록 켜고 끄는 일이 잦아져서 점점 늦어지고 지쳐요. 2세대는 지치지 않고 빛을 감지해서 바로 켜고 꺼요.";}}
+    if(W.fasted&&W.fastDays>=2&&$("next2").disabled){$("next2").disabled=false;done.add(2);$("toast2").textContent="1세대는 규칙은 잘 지키지만, 별이 빨라질수록 켜고 끄는 일이 잦아져서 점점 늦어지고 지쳐요. 2세대는 지치지 않고 빛을 감지해서 바로 켜고 꺼요.";}}
   if(W.n===3){$("s3a").textContent=pct(0);$("s3b").textContent=pct(1);$("s3c").textContent=pct(2);
     $("s3cState").textContent=W.g3.learning?"배우는 중: 하루 길이를 다시 재는 동안은 빛 센서로 판단해요":"하루 길이를 알고 있어요";
     const mk=b=>b?"✓":"아직";
@@ -538,6 +545,142 @@ $("qGo").onclick=()=>{seenQ.add(qCur);gateSync(qCur);const f=gateQueue;gateQueue
 (function(){const wrap=o=>async function(e){gateOff=true;try{return await o.call(this,e);}finally{gateOff=false;if(qCur){seenQ.add(qCur);gateSync(qCur);}}};
   const tb=$("tbar");if(tb.onclick)tb.onclick=wrap(tb.onclick);tb.querySelectorAll("[data-j]").forEach(b=>{if(b.onclick)b.onclick=wrap(b.onclick);});})();
 gateSync(1);
+
+/* ===== 이야기: 가로등 켜는 사람과 어린 왕자 (12-20 교사 제안) =====
+   1단계 질문 화면 전에 한 번 보여 줘요. 반 책의 낱말에 맞춰 '명령' 대신 '규칙'이라고 해요.
+   가로등 켜는 사람: 규칙은 지켜야 하고 바빠 죽겠는데 아이가 자꾸 묻고, 화는 못 내고 조금 체념한 말투.
+   선생님 바로가기(1~4단계)로 들어가면 건너뛰고, '이야기' 단추로 다시 볼 수 있어요 */
+(function(){
+const PK={sk:"#F3D2B3",hr:"#7A4426",hrd:"#5E321B",bl:"#3C79B4",nv:"#223A5E",gd:"#E7A72D",rd:"#C8463F",pt:"#E2D0AC",bt:"#5A3520",ln:"#3A2A22",ch:"#EBA18E",tear:"#5E9FD0"};
+const pF=(d,c,x="")=>`<path d="${d}" fill="${c}" ${x}/>`;
+const pL=(d,w,c,x="")=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+/* 몸(망토, 다리, 장화, 웃옷, 허리띠) — 한 번만 만들어 둠 */
+const P_BODY=`<g transform="translate(0 280) scale(1 .86) translate(0 -280)">`
+ +pF("M206 278 C184 330 166 410 158 500 C156 518 164 528 178 524 C196 519 212 528 230 524 C238 522 244 523 250 525 C256 523 262 522 270 524 C288 528 304 519 322 524 C336 528 344 518 342 500 C334 410 316 330 294 278Z",PK.nv)
+ +pF("M226 470 C226 510 228 560 230 598 L246 598 C246 560 248 510 248 470Z",PK.pt)+pF("M252 470 C252 510 254 560 254 598 L270 598 C272 560 274 510 274 470Z",PK.pt)
+ +pF("M229 588 L247 588 C248 604 248 614 246 622 C244 628 236 630 222 630 C212 630 210 622 218 618 C226 614 228 606 229 588Z",PK.bt)
+ +pF("M253 588 L271 588 C272 606 274 614 282 618 C290 622 288 630 278 630 C264 630 256 628 254 622 C252 614 252 604 253 588Z",PK.bt)
+ +pF("M208 284 C228 274 272 274 292 284 C296 320 290 360 284 398 C296 424 304 452 308 482 C272 494 228 494 192 482 C196 452 204 424 216 398 C210 360 204 320 208 284Z",PK.bl)
+ +pF("M214 392 C238 400 262 400 286 392 L288 410 C262 418 238 418 212 410Z",PK.gd)+`</g>`;
+/* 목과 깃 */
+const P_NECK=`<g transform="translate(0 280) scale(1 .86) translate(0 -280)">`
+ +pF("M240 244 C242 256 242 266 238 278 L262 278 C258 266 258 256 260 244Z",PK.sk)
+ +pF("M200 286 C214 266 286 266 300 286 C286 298 262 302 250 296 C238 302 214 298 200 286Z",PK.nv)+`<circle cx="250" cy="292" r="6" fill="${PK.gd}"/></g>`;
+/* 머리(귀, 얼굴, 머리카락, 왕관) — 얼굴 표정은 따로 */
+const P_HEAD=`<ellipse cx="199" cy="198" rx="8" ry="11" fill="${PK.sk}"/><ellipse cx="301" cy="198" rx="8" ry="11" fill="${PK.sk}"/>`
+ +pF("M199 184 C199 147 222 127 250 127 C278 127 301 147 301 184 C301 213 292 236 278 248 C268 256 259 259 250 259 C241 259 232 256 222 248 C208 236 199 213 199 184Z",PK.sk)
+ +pF("M197 204 C186 150 214 112 252 112 C292 112 318 150 303 204 C302 190 301 178 298 168 C288 161 277 160 266 164 C250 170 230 178 213 176 C207 176 203 179 201 184 C199 190 198 197 197 204Z",PK.hr)
+ +pL("M262 120 C252 130 246 146 246 160",1.6,PK.hrd)
+ +pF("M226 118 L222 88 L238 102 L250 80 L262 102 L278 88 L274 118 C258 123 242 123 226 118Z",PK.gd)+`<circle cx="250" cy="110" r="4.5" fill="${PK.rd}"/>`;
+/* 표정 (머리 좌표) */
+const pEyes=(rx=5,ry=6.5)=>`<ellipse cx="228" cy="196" rx="${rx}" ry="${ry}" fill="${PK.ln}"/><ellipse cx="272" cy="196" rx="${rx}" ry="${ry}" fill="${PK.ln}"/><circle cx="230" cy="193.5" r="1.6" fill="#fff"/><circle cx="274" cy="193.5" r="1.6" fill="#fff"/>`;
+const pCheek=(o=.16,c=PK.ch)=>`<circle cx="218" cy="220" r="8" fill="${c}" opacity="${o}"/><circle cx="282" cy="220" r="8" fill="${c}" opacity="${o}"/>`;
+const pTear=(x,y,cls="tear")=>`<path class="${cls}" d="M${x} ${y} q10 17 0 24 q-10 -7 0 -24z" fill="${PK.tear}"/>`;
+const P_FACE={
+  normal:pEyes()+pL("M220 182 Q228 178 236 181",1.8,PK.hrd)+pL("M264 181 Q272 178 280 182",1.8,PK.hrd)+pL("M240 230 Q250 237 260 230",2,PK.ln)+pCheek(),
+  happy:pL("M221 199 Q228 189 235 199",2.8,PK.ln)+pL("M265 199 Q272 189 279 199",2.8,PK.ln)+pL("M220 180 Q228 176 236 179",1.8,PK.hrd)+pL("M264 179 Q272 176 280 180",1.8,PK.hrd)
+    +pF("M238 226 Q250 246 262 226 Q250 230 238 226Z","#B8434A")+pCheek(.32),
+  sad:pEyes(4.5,5.6)+pL("M221 183 L236 177",2,PK.hrd)+pL("M264 177 L279 183",2,PK.hrd)+pL("M241 235 Q250 228 259 235",2,PK.ln)+pCheek()+pTear(278,204),
+  devastated:pL("M221 195 Q228 202 235 195",2.8,PK.ln)+pL("M265 195 Q272 202 279 195",2.8,PK.ln)+pL("M220 184 L236 177",2,PK.hrd)+pL("M264 177 L280 184",2,PK.hrd)
+    +pL("M240 236 Q245 230 250 233 Q255 230 260 236",2,PK.ln)+pCheek()+pTear(228,204)+pTear(228,204,"tear t2")+pTear(272,204)+pTear(272,204,"tear t2"),
+  shocked:`<circle cx="228" cy="196" r="8.5" fill="#fff" stroke="${PK.ln}" stroke-width="2"/><circle cx="272" cy="196" r="8.5" fill="#fff" stroke="${PK.ln}" stroke-width="2"/><circle cx="228" cy="197" r="3.4" fill="${PK.ln}"/><circle cx="272" cy="197" r="3.4" fill="${PK.ln}"/>`
+    +pL("M219 177 Q228 172 237 176",1.8,PK.hrd)+pL("M263 176 Q272 172 281 177",1.8,PK.hrd)+`<ellipse cx="250" cy="234" rx="5.5" ry="7" fill="#8A3A40"/>`+pCheek()
+    +`<text x="352" y="150" font-size="100" font-weight="700" fill="${PK.rd}" font-family="sans-serif" class="wob">!</text>`,
+  tired:pL("M221 197 Q228 201 235 197",2.8,PK.ln)+pL("M265 197 Q272 201 279 197",2.8,PK.ln)+pL("M220 185 Q228 183 236 185",1.8,PK.hrd)+pL("M264 185 Q272 183 280 185",1.8,PK.hrd)
+    +pL("M243 233 L257 233",2,PK.ln)+pCheek()+pTear(300,146),
+  upset:pEyes(4.5,5.6)+pL("M220 177 L236 184",2.4,PK.hrd)+pL("M264 184 L280 177",2.4,PK.hrd)+pL("M242 235 Q250 229 258 235",2.2,PK.ln)+pCheek(.42,"#E66F7A")
+};
+/* 팔 (바깥 좌표). 기본 자세: 왼팔은 내리고 오른손은 허리에 */
+const pArmS=(d)=>pL(d,15,PK.bl);
+const pHand=(x,y,r=10)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r+1}" fill="${PK.sk}"/>`;
+const P_ARM_L=`<g transform="translate(0 280) scale(1 .86) translate(0 -280)">`+pF("M210 286 C194 318 186 366 188 420 L204 422 C204 378 210 336 224 302Z",PK.bl)+`</g>`+pHand(196,410)+pL("M222 304 C212 338 206 378 204 400",1.6,PK.ln,'opacity=".7"');
+const P_ARM_R=`<g transform="translate(0 280) scale(1 .86) translate(0 -280)">`+pF("M292 286 C310 304 320 330 318 352 C316 374 300 390 284 398 L278 384 C290 378 300 368 302 354 C304 336 296 316 280 304Z",PK.bl)+`</g>`+pHand(274,382);
+function princeArt(mood,opt={}){
+  const droop=mood==="devastated"||mood==="sad";
+  let arms;
+  if(mood==="happy") arms=pArmS("M216 294 Q194 262 182 224")+pHand(180,214)+pArmS("M284 294 Q306 262 318 224")+pHand(320,214);
+  else if(mood==="upset") arms=pArmS("M215 294 Q198 336 196 386")+pHand(196,396,11)+pArmS("M285 294 Q302 336 304 386")+pHand(304,396,11);
+  else if(opt.brush) arms=P_ARM_L+pArmS("M285 294 Q304 336 302 384")
+    +`<g class="brush">${pL("M302 394 L340 300",7,"#8A5A2B")}${pF("M324 298 C330 284 352 288 360 296 L350 318 C340 318 328 314 322 308Z","#D9B27C")}</g>`+pHand(302,394);
+  else arms=P_ARM_L+P_ARM_R;
+  return `<g transform="scale(.448) translate(-250 -581)"><ellipse cx="250" cy="582" rx="70" ry="10" fill="#000" opacity=".1"/>${P_BODY}${arms}${P_NECK}`
+   +`<g>${droop?`<animateTransform attributeName="transform" type="rotate" from="0 250 286" to="${mood==="devastated"?14:8} 250 286" dur="1.4s" fill="freeze"/>`:""}`
+   +`<g transform="translate(250 262) scale(.82) translate(-250 -250)">${P_HEAD}${P_FACE[mood]||P_FACE.normal}</g></g></g>`;
+}
+
+function bubblePath(x,y,w,h,tx,ty,r=16,side){const b=y+h,tw=Math.min(24,w/4),dy=ty-b,left=side?side==="left":tx<x+w/2;let L,R,right,leftEdge;
+  if(left){L=Math.max(x+r+2,Math.min(x+w-r-2-tw,tx));R=L+tw;
+    right=`Q${R+(tx-R)*.55} ${b+dy*.25} ${tx} ${ty}`;leftEdge=`Q${(L+tx)/2} ${b+dy/2} ${L} ${b}`;}
+  else{R=Math.min(x+w-r-2,Math.max(x+r+2+tw,tx));L=R-tw;
+    right=`Q${(R+tx)/2} ${b+dy/2} ${tx} ${ty}`;leftEdge=`Q${L+(tx-L)*.55} ${b+dy*.25} ${L} ${b}`;}
+  return `M${x+r} ${y} H${x+w-r} Q${x+w} ${y} ${x+w} ${y+r} V${b-r} Q${x+w} ${b} ${x+w-r} ${b} H${R} ${right} ${leftEdge} H${x+r} Q${x} ${b} ${x} ${b-r} V${y+r} Q${x} ${y} ${x+r} ${y}Z`;}
+function sbub(x,y,w,lines,tx,ty,col,fs=17,sd,dash){const h=lines.length*(fs+6)+14;
+  return `<path d="${bubblePath(x,y,w,h,tx,ty,14,sd)}" fill="#fffdf6" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"${dash?' stroke-dasharray="6 5"':""}/>`
+   +lines.map((l,i)=>`<text x="${x+w/2}" y="${y+10+fs+i*(fs+6)}" text-anchor="middle" font-size="${fs}" fill="#2f3a2c" font-family="Gaegu, Gowun Dodum, sans-serif" font-weight="700">${l}</text>`).join("");}
+const STARS=[[30,40],[80,110],[150,30],[226,60],[360,30],[340,120],[20,190],[376,200],[120,180],[260,20]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?1.6:2.4}" fill="#FFE7A0" opacity="${i%2?.6:.9}"/>`).join("");
+const gy=(x,H)=>Math.round(H+80-112*Math.sqrt(1-((x-198)/270)**2)+3);
+
+const IR="#2C3448",H=300,still=typeof reduce!=="undefined"&&reduce;
+/* 하늘과 가로등이 1분 하루처럼 번갈아 바뀌어요(밤이면 켜짐) */
+const blink=(a,b,attr="fill")=>still?"":`<animate attributeName="${attr}" values="${a};${b}" dur="2.6s" calcMode="discrete" repeatCount="indefinite"/>`;
+function lampArt(x){const k=.8,g=gy(x,H);
+  return `<g transform="translate(${x-250*k} ${g-311*k}) scale(${k})">`
+   +["M230 308 C232 284 268 284 270 308 C257 311 243 311 230 308Z","M239 292 L244 278 L256 278 L261 292Z","M244.5 280 C245.5 236 246.5 196 247 152 L253 152 C253.5 196 254.5 236 255.5 280Z","M241 216 C241 211 259 211 259 216 C259 220 241 220 241 216Z","M238 152 L262 152 L257 144 L243 144Z"].map(d=>`<path d="${d}" fill="${IR}"/>`).join("")
+   +`<ellipse cx="250" cy="124" rx="40" ry="34" fill="#FFE7A0" opacity=".22">${blink(.22,0,"opacity")}</ellipse>`
+   +`<path d="M242 144 L236 104 L264 104 L258 144Z" fill="#F6CB5E">${blink("#F6CB5E","#8A8984")}</path>`
+   +`<path d="M250 106 L250 142 M243 144 L237 104 M257 144 L263 104" fill="none" stroke="${IR}" stroke-width="2.6" stroke-linecap="round"/>`
+   +`<path d="M230 105 C238 96 244 90 250 80 C256 90 262 96 270 105Z" fill="${IR}"/><circle cx="250" cy="76" r="4.5" fill="${IR}"/></g>`;}
+/* 가로등 켜는 사람(가로등 화면과 같은 그림). 원점: 발 가운데 */
+function lighterArt(x,o={}){const g=gy(x,H),s=1.8,P=[];const pth=(d,fill)=>P.push(`<path d="${d}" fill="${fill}"/>`);
+  P.push(`<rect x="-7" y="194" width="6" height="6" rx="1.5" fill="#5A3520"/><rect x="1" y="194" width="7.5" height="6" rx="1.5" fill="#5A3520"/><rect x="-6" y="180" width="5" height="15" fill="#2C3448"/><rect x="1" y="180" width="5" height="15" fill="#2C3448"/>`);
+  pth("M-8 153 Q-11 170 -12 186 L12 186 Q11 170 8 153 Q0 149 -8 153Z","#24575B");
+  [162,170,178].forEach(y=>P.push(`<circle cx="1.5" cy="${y}" r="1.3" fill="#E9A92C"/>`));
+  P.push(`<circle cx="0" cy="142" r="8" fill="#F3D2B3"/>`);pth("M-8 139 Q-9.5 146 -5 148 L-3.5 139Z","#6B4A3A");
+  P.push(o.tired?`<path d="M2 142.4 Q3.6 143.6 5.2 142.4" fill="none" stroke="#3A2A22" stroke-width="1.1" stroke-linecap="round"/>`:`<circle cx="3.6" cy="142" r="1.25" fill="#3A2A22"/>`);
+  P.push(`<circle cx="3" cy="146" r="2" fill="#EBA18E" opacity=".35"/>`);
+  pth("M-9 139 Q-8 130 0 130 Q8 130 9 139Z","#2C3448");P.push(`<rect x="-9" y="136.6" width="18" height="2.2" fill="#E9A92C"/>`);pth("M5 138.5 L14 140 Q9 141.8 5 141.2Z","#2C3448");
+  P.push(`<g transform="translate(10 160) rotate(57.5)"><line x1="0" y1="0" x2="0" y2="-9" stroke="#24575B" stroke-width="5" stroke-linecap="round"/><line x1="0" y1="-8" x2="0" y2="-82" stroke="#8A5A2B" stroke-width="3" stroke-linecap="round"/><path d="M0 -92 Q4.5 -85 3.2 -82 Q0 -78 -3.2 -82 Q-4.5 -85 0 -92Z" fill="#E9A92C"/><circle cx="0" cy="-10" r="2.7" fill="#F3D2B3"/></g>`);
+  if(o.sweat)[[11,134,30,.42],[14,128.5,30,.32],[-11,136,-30,.36]].forEach(([a,b,r,k])=>P.push(`<path d="M0 -7 q6 9 0 13 q-6 -4 0 -13z" fill="#5E9FD0" stroke="#f1efe8" stroke-width="1.4" transform="translate(${a} ${b}) rotate(${r}) scale(${k})"/>`));
+  return `<g transform="translate(${x} ${g}) scale(${s}) translate(0 -200)">${P.join("")}</g>`;}
+function chairArt(x){const g=gy(x,H);return `<g transform="translate(${x} ${g})" fill="#8A5A2B"><rect x="-14" y="-30" width="28" height="5" rx="2"/><rect x="-13" y="-27" width="4" height="27"/><rect x="9" y="-27" width="4" height="27"/><rect x="9" y="-60" width="4" height="32"/><rect x="-1" y="-60" width="14" height="4" rx="2"/></g>`;}
+function cframe(inner){const g=gy(198,H)-3;
+  return `<defs><clipPath id="icc"><rect x="2" y="2" width="392" height="${H-4}" rx="16"/></clipPath></defs><g clip-path="url(#icc)">`
+   +`<rect width="396" height="${H}" fill="#2B3557">${blink("#2B3557","#8EC5EA")}</rect><g opacity="1">${blink(1,0,"opacity")}${STARS}</g>`
+   +`<ellipse cx="198" cy="${H+80}" rx="270" ry="112" fill="#6E9A4E"/>${inner}</g><rect x="2" y="2" width="392" height="${H-4}" rx="16" fill="none" stroke="#4a3f35" stroke-width="3"/>`;}
+const LC="#24575B",PC="#3C79B4",LX=75,LAMPX=229,PX=335;
+const PAGES=[
+ {cap:"어린 왕자가 가로등 하나와 가로등 켜는 사람만 있는 아주 작은 별에 왔어요.",pm:"normal",
+  b:[[248,10,140,["안녕하세요.","왜 방금 가로등을","껐어요?"],PX-8,148,PC,15,"right"],[8,30,170,["아, 안녕.","규칙이라서 그래…","잠깐만."],LX+6,150,LC,15,"left"]]},
+ {cap:"가로등 켜는 사람은 이야기하는 동안에도 불을 껐다 켰다 해요.",pm:"shocked",
+  b:[[262,14,126,["어? 왜 또","켰어요?"],PX-8,148,PC,15,"right"],[8,14,186,["그것도 규칙이라서…","미안, 이야기하는","중에도 계속","해야 하거든."],LX+6,150,LC,15,"left"]]},
+ {cap:"이 별은 1분에 한 바퀴씩 돌아요. 1분마다 낮과 밤이 바뀌지요.",pm:"normal",
+  b:[[8,8,194,["옛날엔 아침에 한 번 끄고","저녁에 한 번 켜면 됐는데…","별이 해마다 빨라지더니","이젠 1분에 한 바퀴야.","규칙은 그대로고."],LX+6,150,LC,14,"left"]]},
+ {cap:"가로등 켜는 사람은 쉴 틈이 하나도 없어요.",pm:"sad",chair:true,tired:true,
+  b:[[246,10,142,["그럼 잠깐","쉬었다가 하세요.","너무 힘들어","보여요."],PX-8,148,PC,15,"right"],[8,8,194,["고맙구나…","나도 정말 그러고 싶어.","그런데 의자에","앉기도 전에","해가 져 버리는걸.","아, 또 켜야겠다."],LX+6,152,LC,14,"left"]]},
+ {cap:"가로등 켜는 사람은 오늘도 규칙대로 불을 켜고 꺼요.",pm:"normal",tired:true,sigh:true,
+  b:[[236,10,152,["규칙을 바꿔 달라고","하면 안 돼요?"],PX-8,148,PC,15,"right"],[8,24,180,["규칙은 규칙이니까…","괜찮아, 익숙해.","안녕, 꼬마야."],LX+6,150,LC,15,"left"]]},
+ {cap:"여러분이 가로등 켜는 사람 대신 일할 가로등을 설계해 봐요.",pm:"sad",tired:true,
+  b:[[240,8,148,["규칙은 그대로인데","별만 바뀌었구나.","알아서 켜지고","꺼지는 가로등이","있으면 좋을 텐데."],PX-8,148,PC,14,"right",1]]}];
+let pg=0;
+function drawIntro(){const P=PAGES[pg];
+  let s=lampArt(LAMPX)+(P.chair?chairArt(28):"")+lighterArt(LX,{sweat:pg>=2,tired:P.tired})
+   +`<g transform="translate(${PX} ${gy(PX,H)}) scale(.6)">${princeArt(P.pm)}</g>`;
+  if(P.sigh)s+=`<text x="${LX+24}" y="176" font-size="15" fill="#f1efe8" font-family="Gaegu, sans-serif" font-weight="700">후…</text>`;
+  P.b.forEach(a=>{s+=sbub(...a);});
+  $("introComic").innerHTML=cframe(s);$("introCap").textContent=P.cap;
+  $("introDots").innerHTML=PAGES.map((_,i)=>`<i class="${i===pg?"on":""}"></i>`).join("");
+  $("introPrev").hidden=pg===0;$("introNext").textContent=pg<PAGES.length-1?"▶ 다음":"가로등 설계하러 가기";}
+let introOn=true,introSkip=false;
+function introShow(){pg=0;$("intro").hidden=false;$("qgate").hidden=true;$("qband").hidden=true;for(const i of [1,2,3,4])$("step"+i).hidden=true;cancelAnimationFrame(raf);drawIntro();}
+$("introPrev").onclick=()=>{if(pg>0){pg--;drawIntro();}};
+$("introNext").onclick=()=>{if(pg<PAGES.length-1){pg++;drawIntro();return;}introOn=false;$("intro").hidden=true;show(1);};
+{const _s=show;show=function(n){$("intro").hidden=true;_s(n);if(introOn&&n===1)introShow();};}
+{const _r=resetAll;resetAll=function(){introOn=!introSkip;return _r.apply(this,arguments);};}
+{const tb=$("tbar"),o=tb.onclick;tb.onclick=function(e){const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.j==="0"){introSkip=false;resetAll();return;}
+  introSkip=true;try{return o.call(this,e);}finally{introSkip=false;}};}
+if(introOn)introShow();
+})();
 </script>
 </body>
 </html>
