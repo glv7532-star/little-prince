@@ -244,12 +244,12 @@ html,body{overscroll-behavior-y:contain}
     <div class="tablebox"><table>
       <thead><tr><th>세대</th><th>어떻게 일하나요?</th><th>제때 켠 시간</th></tr></thead>
       <tbody>
-        <tr><td>1세대</td><td>주어진 규칙대로만 움직여요. 별이 빨라져도 규칙을 바꾸지 못해서, 점점 늦어지고 지쳐요.</td><td id="f1">-</td></tr>
+        <tr><td>1세대</td><td>주어진 규칙대로만 움직여요. 별이 빨라져도 규칙대로만 하느라, 점점 지치고 늦어져요.</td><td id="f1">-</td></tr>
         <tr><td>2세대</td><td>센서로 주변을 감지해서 반응해요. 하지만 구름처럼 헷갈리는 상황에는 속기도 해요.</td><td id="f2">-</td></tr>
         <tr><td>3세대</td><td>경험으로 스스로 배워서 판단하고, 상황이 바뀌면 일하는 방법을 바꿔요.</td><td id="f3">-</td></tr>
       </tbody>
     </table></div>
-    <p class="closing">가로등 켜는 사람도 해가 뜨고 지는 것은 알아챘어요.<br>하지만 별이 바뀌어도 일하는 방법은 바꾸지 못했지요.<br>바뀐 별에 맞춰 스스로 배우고 바꾸는 것, 그게 3세대 가로등이 해낸 일이에요.</p>
+    <p class="closing">가로등 켜는 사람은 규칙을 지키느라 일하는 방법을 바꾸지 않았어요.<br>3세대 가로등은 바뀐 별에 맞춰 스스로 배우고 일하는 방법을 바꿨어요.</p>
   </section>
 
   <button class="link" id="reset">처음부터 다시</button>
@@ -294,7 +294,7 @@ function recOpen(focus){
   const g2=a=>`1세대 ${a[0]} · 2세대 ${a[1]}`,g3=a=>`1세대 ${a[0]} · 2세대 ${a[1]} · 3세대 ${a[2]}`;
   let h="";
   if(REC.s1.length)h+=sec(1,"1단계 · 가로등 설계하기",`<ul>${REC.s1.map((r,i)=>`<li>${REC.s1.length>1?`${i+1}번째 작동: `:""}감지 장치 ${SNAME[r.sensor]} · 제어 장치 "${SWORD[r.sensor]} ${r.thr}보다 ${r.sensor==="sound"?"작으면":"낮으면"} 켜요" · 구동 장치 전구 → <span class="${r.ok?"ok":"no"}">${r.p}%${r.ok?" (성공)":""}</span></li>`).join("")}</ul>`);
-  if(A.before||A.after)h+=sec(2,"2단계 · 별이 빨라진다",(A.before?`<p>별이 빨라지기 전: ${g2(A.before)}</p>`:"")+(A.after?`<p>별이 세 배 빨라진 뒤 동안만 세면: ${g2(A.after)}</p>`:"")+(A.after?`<p>1세대는 규칙은 잘 지키지만, 별이 빨라질수록 켜고 끄는 일이 잦아져서 점점 늦어지고 지쳤어요. 2세대는 지치지 않고 빛을 감지해서 바로 켜고 껐어요.</p>`:""));
+  if(A.before||A.after)h+=sec(2,"2단계 · 별이 빨라진다",(A.before?`<p>별이 빨라지기 전: ${g2(A.before)}</p>`:"")+(A.after?`<p>별이 세 배 빨라진 뒤 동안만 세면: ${g2(A.after)}</p>`:"")+(A.after?`<p>1세대는 규칙은 잘 지키지만, 별이 빨라질수록 켜고 끄는 일이 잦아져서 점점 지치고 늦어졌어요. 2세대는 지치지 않고 빛을 감지해서 바로 켜고 껐어요.</p>`:""));
   if(B.before||B.cloud||B.final)h+=sec(3,"3단계 · 스스로 배우는 가로등",(B.before?`<p>별이 더 빨라지기 전: ${g3(B.before)}</p>`:"")+
     (B.cloud?`<p>낮에 구름이 지나갈 때: 2세대는 어두워졌다고 생각해서 켜졌고, 3세대는 아직 낮인 걸 알고 꺼진 채로 있었어요.</p>`:"")+
     (B.learned?`<p>별이 더 빨라진 뒤: 3세대는 하루 길이를 다시 재는 동안 빛 센서로 판단하다가, 새 길이를 배워서 스스로 일정을 바꿨어요.</p>`:"")+
@@ -458,7 +458,7 @@ function draw(){
     $("m1Score").textContent=pct(0);$("m1Day").textContent=`${Math.min(3,W.days)} / 3`;}
   if(W.n===2){$("s2a").textContent=pct(0);$("s2b").textContent=pct(1);
     $("hint2").textContent=!W.fasted?"'별이 빨라진다'를 누르면 다음 단계로 갈 수 있어요.":W.fastDays<2?`별이 빨라진 뒤 하루가 두 번 지나면 넘어갈 수 있어요. (${W.fastDays} / 2)`:"";
-    if(W.fasted&&W.fastDays>=2&&$("next2").disabled){$("next2").disabled=false;done.add(2);$("toast2").textContent="1세대는 규칙은 잘 지키지만, 별이 빨라질수록 켜고 끄는 일이 잦아져서 점점 늦어지고 지쳐요. 2세대는 지치지 않고 빛을 감지해서 바로 켜고 꺼요.";}}
+    if(W.fasted&&W.fastDays>=2&&$("next2").disabled){$("next2").disabled=false;done.add(2);$("toast2").textContent="1세대는 규칙은 잘 지키지만, 별이 빨라질수록 켜고 끄는 일이 잦아져서 점점 지치고 늦어져요. 2세대는 지치지 않고 빛을 감지해서 바로 켜고 꺼요.";}}
   if(W.n===3){$("s3a").textContent=pct(0);$("s3b").textContent=pct(1);$("s3c").textContent=pct(2);
     $("s3cState").textContent=W.g3.learning?"배우는 중: 하루 길이를 다시 재는 동안은 빛 센서로 판단해요":"하루 길이를 알고 있어요";
     const mk=b=>b?"✓":"아직";
