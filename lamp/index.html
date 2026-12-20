@@ -205,6 +205,39 @@ h1 .trial{font-family:var(--body);font-size:.8rem;font-weight:400;color:var(--pa
 .comic{width:100%;max-width:560px;height:auto;display:block;margin:0 auto;border-radius:16px}
 .cap{margin:0;text-align:center;font-size:.98rem;word-break:keep-all}
 .introdots{display:flex;justify-content:center;gap:6px}.introdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.introdots i.on{background:var(--accent)}
+/* 1단계: 필요한 부품 체크리스트(12-20 밤 교사 결정, 블록 수 대신 종류로: 어떤 정답 모양이든 맞게 켜져요) */
+.s1main,.s1side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.parts1{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem}
+.parts1 b{font-weight:400;color:var(--muted);margin-right:2px}
+.parts1 span{padding:3px 10px;border-radius:999px;border:1.5px solid var(--line);color:var(--muted);background:var(--paper);white-space:nowrap}
+.parts1 span.on{border-color:var(--ok);color:var(--ok);font-weight:700}
+/* 힌트: 세 번 실패하면 생겨요 */
+.hint1{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:10px;background:var(--accent-bg);border-left:4px solid var(--accent)}
+.hint1 p{margin:0;font-size:.92rem;line-height:1.5;word-break:keep-all}.hint1 p:empty{display:none}
+.hint1 .btn{align-self:flex-start}
+.hintshadow{margin-top:18px;padding-top:10px;border-top:1.5px dashed #c6cedb;opacity:.38;pointer-events:none}
+.hintshadow .sv,.hintshadow .ck{display:none!important}
+.hintshadow p{margin:0 0 6px;font-size:.8rem;color:#556;font-weight:700}
+/* 가로 화면(키보드 케이스 태블릿): 스크롤 없이 한 화면에서 조립 → 실행 → 결과 확인 → 고치기 (12-20 밤 교사 요청) */
+@media (orientation:landscape) and (min-width:900px){
+  .wrap:has(#step1:not([hidden])){max-width:min(1400px,calc(100vw - 24px))}
+  #step1:not([hidden]){display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"h h" "q q" "main side";height:calc(100dvh - 16px);box-sizing:border-box;padding:10px 14px;gap:8px 16px}
+  #step1>h2{grid-area:h;font-size:1.2rem}
+  #step1>.qband{grid-area:q;font-size:.85rem;padding:5px 10px}
+  #step1>.s1main{grid-area:main}#step1>.s1side{grid-area:side}
+  #step1>.s1intro{display:none}
+  #step1 .s1main{gap:6px;min-height:0}
+  #step1 .ide{flex:1 1 auto;min-height:0}
+  #step1 .ws{min-height:0}
+  #step1 .legend{font-size:.78rem;line-height:1.7}
+  #step1 .s1side{gap:8px;min-height:0;overflow:auto}
+  #step1 .meters{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  #step1 .meter{padding:4px 8px}#step1 .meter span{font-size:.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#step1 .meter b{font-size:1.15rem}
+  #step1 .s1side .note{font-size:.8rem}
+  #step1 .row .btn{flex:1 1 90px;padding-top:8px;padding-bottom:8px}
+  #step1 .toast{font-size:.9rem;line-height:1.45}
+  #step1 .hint1{padding:8px 10px}#step1 .hint1 p{font-size:.85rem}
+}
 </style>
 <script src="../teacher-lock.js"></script>
 <script src="../open-dates.js"></script>
@@ -245,13 +278,17 @@ h1 .trial{font-family:var(--body);font-size:.8rem;font-weight:400;color:var(--pa
   <p class="qband" id="qband" hidden><b>생각할 질문</b><span id="qbandT"></span></p>
   <section class="card" id="step1">
     <h2>블록으로 내 자동 가로등을 만들어요</h2>
-    <p class="note">로봇은 감지 장치(눈, 귀)로 알아채고, 제어 장치(뇌)로 판단하고, 구동 장치(팔다리)로 움직여요. 왼쪽에서 블록을 끌어다 오른쪽 조립 공간에 맞춰 붙인 다음 '▶ 시작하기'를 눌러 사흘 동안 가로등이 제때 켜지는지 확인해요.</p>
+    <p class="note s1intro">로봇은 감지 장치(눈, 귀)로 알아채고, 제어 장치(뇌)로 판단하고, 구동 장치(팔다리)로 움직여요. 왼쪽에서 블록을 끌어다 오른쪽 조립 공간에 맞춰 붙인 다음 '▶ 시작하기'를 눌러 사흘 동안 가로등이 제때 켜지는지 확인해요.</p>
+    <div class="s1main">
+    <div class="parts1" id="parts1" aria-label="필요한 부품"></div>
     <div class="ide" id="ide">
       <div class="cats" id="cats" role="group" aria-label="블록 꾸러미"></div>
       <div class="pal" id="pal"></div>
       <div class="ws" id="ws" aria-label="블록 조립 공간"></div>
     </div>
     <p class="legend"><span class="lg hw">센서 값</span>감지 장치 · <span class="lg flow">만약</span><span class="lg judge">비교</span>제어 장치(언제 켤까?) · <span class="lg hw">전구 켜기·끄기</span>구동 장치 · 블록을 꾸러미 쪽으로 다시 끌어 놓으면 지워져요.</p>
+    </div>
+    <div class="s1side">
     <svg class="scene" id="sc1" viewBox="0 0 640 230" role="img" aria-label="가로등이 있는 작은 별"></svg>
     <div class="meters">
       <div class="meter"><span id="m1Label">센서 값</span><b id="m1Val">-</b></div>
@@ -266,6 +303,8 @@ h1 .trial{font-family:var(--body);font-size:.8rem;font-weight:400;color:var(--pa
       <button class="btn" id="next1" disabled>다음 단계로</button>
     </div>
     <p class="toast" id="toast1" role="status"></p>
+    <div class="hint1" id="hint1" hidden><button class="btn" id="hintBtn">힌트 보기</button><p id="hintTxt"></p></div>
+    </div>
   </section>
 
   <!-- 2단계 -->
@@ -362,7 +401,7 @@ function recOpen(focus){
   const sec=(k,name,body)=>`<section class="recsec" id="rec_${k}"><h3>${name}</h3>${body}</section>`,A=REC.s2,B=REC.s3;
   const g2=a=>`1세대 ${a[0]} · 2세대 ${a[1]}`,g3=a=>`1세대 ${a[0]} · 2세대 ${a[1]} · 3세대 ${a[2]}`;
   let h="";
-  if(REC.s1.length)h+=sec(1,"1단계 · 가로등 설계하기",`<ul>${REC.s1.map((r,i)=>`<li>${REC.s1.length>1?`${i+1}번째 실행: `:""}${esc(r.code)} → <span class="${r.ok?"ok":"no"}">${r.p}%${r.ok?" (성공)":""}</span></li>`).join("")}</ul>`);
+  if(REC.s1.length)h+=sec(1,"1단계 · 가로등 설계하기",`<ul>${REC.s1.map((r,i)=>`<li>${REC.s1.length>1?`${i+1}번째 실행: `:""}${esc(r.code)} → <span class="${r.ok?"ok":"no"}">${r.p}%${r.ok?" (성공)":""}</span>${r.hint?` <span class="t2">(힌트 ${r.hint}단계까지 보고)</span>`:""}</li>`).join("")}</ul>`);
   if(A.before||A.after)h+=sec(2,"2단계 · 별이 빨라진다",(A.before?`<p>별이 빨라지기 전: ${g2(A.before)}</p>`:"")+(A.after?`<p>별이 세 배 빨라진 뒤 동안만 세면: ${g2(A.after)}</p>`:"")+(A.after?`<p>1세대는 규칙은 잘 지키지만, 별이 빨라질수록 켜고 끄는 일이 잦아져서 점점 지치고 늦어졌어요. 2세대는 지치지 않고 빛을 감지해서 바로 켜고 껐어요.</p>`:""));
   if(B.before||B.cloud||B.final)h+=sec(3,"3단계 · 스스로 배우는 가로등",(B.before?`<p>별이 더 빨라지기 전: ${g3(B.before)}</p>`:"")+
     (B.cloud?`<p>낮에 구름이 지나갈 때: 2세대는 어두워졌다고 생각해서 켜졌고, 3세대는 아직 낮인 걸 알고 꺼진 채로 있었어요.</p>`:"")+
@@ -593,7 +632,24 @@ function bHTML(n,p,ro){const d=(ro?"":` data-p="${p}"`)+(/^(hat|repeat|if|ifelse
   return"";}
 function renderCats(){$("cats").innerHTML=Object.entries(CAT).map(([k,[nm,c]])=>`<button class="cat" data-c="${k}" aria-pressed="${k===curCat}"><i style="background:${c}"></i>${nm}</button>`).join("");}
 function renderPal(){$("pal").innerHTML=`<p class="ptitle">${CAT[curCat][0]} 블록</p>`+PAL[curCat].map(t=>`<div class="palitem" data-new="${t}">${bHTML(mk(t),"",true)}</div>`).join("");}
-function renderWS(){$("ws").innerHTML=stack(prog,"r",false)+`<p class="wshint">${prog.length<=1?"블록을 끌어다 시작 블록 아래에 붙여 보세요":""}</p>`;}
+function renderWS(){$("ws").innerHTML=stack(prog,"r",false)+`<p class="wshint">${prog.length<=1?"블록을 끌어다 시작 블록 아래에 붙여 보세요":""}</p>`+(hintLv>=3?`<div class="hintshadow" aria-hidden="true"><p>힌트 그림자: 이 모양을 따라 조립해 보세요. 숫자는 직접 찾아요.</p>${stack(HINTPROG,"",true)}</div>`:"");partsSync();}
+/* 필요한 부품: 블록 개수가 아니라 종류로 봐요('만약' 두 개로 만든 답도 똑같이 켜져요). 소리·온도 센서는 '빛 감지하기'를 켜지 않아요 */
+const PARTS=[["repeat","반복하기"],["judge","판단하기(만약)"],["light","빛 감지하기"],["on","켜기"],["off","끄기"]];
+function partsOf(L){const h={};const w=x=>{if(!x||typeof x!=="object")return;if(Array.isArray(x)){x.forEach(w);return;}
+  if(x.t==="repeat")h.repeat=1;if(x.t==="if"||x.t==="ifelse")h.judge=1;if(x.t==="sensor"&&x.k==="light")h.light=1;if(x.t==="on")h.on=1;if(x.t==="off")h.off=1;
+  w(x.b);w(x.th);w(x.el);w(x.c);w(x.a);};w(L);return h;}
+function partsSync(){const el=$("parts1");if(!el)return;const h=partsOf(prog);
+  el.innerHTML=`<b>필요한 부품</b>`+PARTS.map(([k,l])=>`<span class="${h[k]?"on":""}">${h[k]?"✓":"☐"} ${l}</span>`).join("");}
+/* 힌트(12-20 밤 교사 결정): '▶ 시작하기'를 눌러 세 번 실패하면 '힌트 보기'가 생기고, 누를 때마다 한 단계씩(세 단계) */
+let fails1=0,hintLv=0;
+const HINTPROG=[{t:"repeat",b:[{t:"ifelse",c:{t:"cmp",a:{t:"sensor",k:"light"},op:"<",n:""},th:[{t:"on"}],el:[{t:"off"}]}]}];
+const HINTS=["","뼈대: '계속 반복하기' 안에 '만약 ~ (이)라면 / 아니면'을 넣고, 그 안에 '전구 켜기'와 '전구 끄기'를 하나씩 넣어요.",
+  "판단 칸에는 '빛 센서 값 < 숫자'를 넣어요. 실행하면서 해가 질 무렵 빛 센서 값이 얼마쯤인지 보고 숫자를 정해요.",
+  "조립 공간 아래에 흐린 그림자로 모양을 보여 줄게요. 그대로 따라 조립하고, 숫자는 직접 찾아보세요."];
+function hintSync(){const box=$("hint1");if(!box)return;box.hidden=fails1<3&&!hintLv;
+  $("hintTxt").innerHTML=hintLv?HINTS.slice(1,hintLv+1).map((h,i)=>`<b>힌트 ${i+1}</b> ${h}`).join("<br>"):"아직 잘 안 되나요? 힌트를 하나씩 볼 수 있어요.";
+  $("hintBtn").hidden=hintLv>=3;$("hintBtn").textContent=`힌트 보기 (${hintLv+1}/3)`;}
+function fail1(){fails1++;hintSync();}
 $("cats").onclick=e=>{const b=e.target.closest(".cat");if(!b)return;curCat=b.dataset.c;renderCats();renderPal();};
 const locked=()=>!!(W&&W.n===1&&W.running);
 
@@ -713,13 +769,13 @@ renderCats();renderPal();renderWS();
 const seeIt=el=>{const r=el.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)el.scrollIntoView({block:"center",behavior:reduce?"auto":"smooth"});};
 function dropDrag(){if(!drag)return;if(drag.started)dragEnd({pointerId:drag.id},true);drag=null;}
 $("run1").onclick=()=>{
-  dropDrag();
+  dropDrag();land1();
   const A=analyze(prog),t=$("toast1");t.className="toast bad";
-  if(!A.hat){t.textContent="'▶ 시작하기 버튼을 클릭했을 때' 블록을 맨 위에 놓아야 프로그램이 시작돼요.";return;}
-  if(prog.length<=1){t.textContent="시작 블록 아래에 블록을 조립해 주세요.";return;}
-  if(A.emptySlot){t.textContent="'만약' 블록의 빈 육각형 칸에 판단 블록을 넣어 주세요.";return;}
-  if(A.emptyVal){t.textContent="판단 블록 왼쪽 빈칸에 센서 값 블록(감지 장치)을 넣어 주세요.";return;}
-  if(!A.on){t.textContent="전구를 켜는 블록(구동 장치)이 없어요.";return;}
+  if(!A.hat){t.textContent="'▶ 시작하기 버튼을 클릭했을 때' 블록을 맨 위에 놓아야 프로그램이 시작돼요.";fail1();return;}
+  if(prog.length<=1){t.textContent="시작 블록 아래에 블록을 조립해 주세요.";fail1();return;}
+  if(A.emptySlot){t.textContent="'만약' 블록의 빈 육각형 칸에 판단 블록을 넣어 주세요.";fail1();return;}
+  if(A.emptyVal){t.textContent="판단 블록 왼쪽 빈칸에 센서 값 블록(감지 장치)을 넣어 주세요.";fail1();return;}
+  if(!A.on){t.textContent="전구를 켜는 블록(구동 장치)이 없어요.";fail1();return;}
   startWorld(1);W.running=true;$("ws").classList.add("locked");
   const k=W.dispK;$("m1Label").textContent={light:"빛 센서 값 (밝기)",sound:"소리 센서 값 (소리 크기)",temp:"온도 센서 값 (따뜻한 정도)"}[k];
   seeIt($("sc1").parentNode.querySelector(".meters")||$("sc1"));W.mul=1;$("run1").disabled=true;$("fast1").disabled=false;$("fast1").textContent="빠르게 (2배)";
@@ -731,9 +787,9 @@ function finish1(){
   const p=Math.round(W.ok[0]/W.tot*100),t=$("toast1"),A=analyze(prog),S=A.sensors,main=A.cmps.find(c=>c.a);$("m1Score").className=p>=95?"ok":"bad";
   sensor=S.includes("light")?"light":S[0]||"light";thr=main?main.n:0;
   const ok=p>=95&&S.length===1&&S[0]==="light";
-  REC.s1.push({sensor,thr,p,ok,code:codeText(prog)});recSync();
+  REC.s1.push({sensor,thr,p,ok,code:codeText(prog),hint:hintLv});recSync();
   if(ok){myProg=clone(prog);t.className="toast ok";t.textContent=`제때 켠 시간 ${p}%! 내 코드대로 가로등이 어두워지면 켜지고 밝아지면 꺼져요.`;$("next1").disabled=false;done.add(1);return;}
-  t.className="toast bad";const other=S.find(k=>k!=="light");
+  t.className="toast bad";fail1();const other=S.find(k=>k!=="light");
   if(other==="sound"){t.textContent=`제때 켠 시간 ${p}%. 소리는 밤낮과 상관없이 커졌다 작아졌다 해요. 어두워진 것을 알아채려면 무엇을 감지해야 할까요?`;return;}
   if(other==="temp"){t.textContent=`제때 켠 시간 ${p}%. 온도는 해가 진 뒤에도 한참 따뜻하고, 해가 뜬 뒤에도 한동안 차가워요. 어두워진 것을 바로 알아채려면 무엇을 감지해야 할까요?`;return;}
   if(!A.decInRep){t.textContent=`제때 켠 시간 ${p}%. 가로등이 처음 한 번만 판단하고 그 뒤로는 그대로였어요. 밤낮이 바뀌는 것을 계속 지켜보게 하려면 어떤 블록이 필요할까요?`;return;}
@@ -743,6 +799,10 @@ function finish1(){
   t.textContent=W.onDay>W.offNight?`제때 켠 시간 ${p}%. 아직 밝은데 너무 일찍 켜지거나 늦게 꺼져요. 기준 숫자를 조금 낮춰 보세요.`:`제때 켠 시간 ${p}%. 이미 어두운데 너무 늦게 켜지거나 일찍 꺼져요. 기준 숫자를 조금 높여 보세요.`;
 }
 $("next1").onclick=()=>{dropDrag();show(2);};
+$("hintBtn").onclick=()=>{if(hintLv>=3)return;hintLv++;hintSync();if(hintLv>=3)renderWS();};
+/* 가로 화면이면 1단계 카드를 화면 맨 위에 맞춰서, 조립·실행·결과·고치기를 스크롤 없이 한 화면에서 해요 */
+const isLand=()=>matchMedia("(orientation:landscape) and (min-width:900px)").matches;
+function land1(){if(!isLand()||$("step1").hidden)return;const r=$("step1").getBoundingClientRect();if(r.top<-2||r.top>12||r.bottom>innerHeight+2)$("step1").scrollIntoView({block:"start",behavior:"auto"});}
 $("fast1").onclick=()=>{if(!W||!W.running)return;W.mul=W.mul===2?1:2;$("fast1").textContent=W.mul===2?"원래 빠르기로":"빠르게 (2배)";};
 
 /* 2단계 */
@@ -761,7 +821,7 @@ $("reset").onclick=()=>{
   if(Date.now()-resetArm>4000){resetArm=Date.now();$("reset").textContent="정말 처음부터 할까요? 한 번 더 누르세요";setTimeout(()=>{$("reset").textContent="처음부터 다시";},4000);return;}
   resetArm=0;$("reset").textContent="처음부터 다시";resetAll();
 };
-function resetAll(){done.clear();sensor="";thr=70;if(drag){if(drag.g)drag.g.remove();drag=null;}document.querySelectorAll(".ghost").forEach(g=>g.remove());prog=[mk("hat")];myProg=null;$("ws").classList.remove("locked","dragging");renderWS();$("m1Label").textContent="센서 값";
+function resetAll(){fails1=0;hintLv=0;hintSync();done.clear();sensor="";thr=70;if(drag){if(drag.g)drag.g.remove();drag=null;}document.querySelectorAll(".ghost").forEach(g=>g.remove());prog=[mk("hat")];myProg=null;$("ws").classList.remove("locked","dragging");renderWS();$("m1Label").textContent="센서 값";
   $("run1").textContent="▶ 시작하기";$("run1").disabled=false;$("fast1").disabled=true;$("next1").disabled=true;$("next2").disabled=true;$("next3").disabled=true;$("fast2").disabled=false;["toast1","toast2","toast3"].forEach(i=>{$(i).textContent="";$(i).className="toast";});scores3=null;recClear();show(1);}
 
 /* 선생님 바로가기: 학생용 주소(github.io)에서는 ?teacher 를 붙였을 때만 보여요 */
@@ -800,6 +860,8 @@ $("qGo").onclick=()=>{seenQ.add(qCur);gateSync(qCur);requestAnimationFrame(fitCo
 (function(){const wrap=o=>async function(e){gateOff=true;try{return await o.call(this,e);}finally{gateOff=false;if(qCur){seenQ.add(qCur);gateSync(qCur);}}};
   const tb=$("tbar");if(tb.onclick)tb.onclick=wrap(tb.onclick);tb.querySelectorAll("[data-j]").forEach(b=>{if(b.onclick)b.onclick=wrap(b.onclick);});})();
 gateSync(1);
+{const _s=show;show=function(n){_s(n);if(n===1)setTimeout(land1,400);};}
+addEventListener("orientationchange",()=>setTimeout(land1,400));
 
 /* ===== 이야기: 가로등 켜는 사람과 어린 왕자 (12-20 교사 제안) =====
    1단계 질문 화면 전에 한 번 보여 줘요. 반 책의 낱말에 맞춰 '명령' 대신 '규칙'이라고 해요.
