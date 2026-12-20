@@ -533,7 +533,7 @@ function recTest(t,label){
   if(t.drop)h+=`<p>정확도가 낮아진 까닭 (내 생각): ${esc(t.drop)}</p>`;
   if(t.low)h+=`<p class="note">이 시험 뒤 '다시 가르치기' 안내가 나왔어요.</p>`;
   return h+`</div>`;}
-/* 워크북에 옮겨 적을 것(12-18 교사 생각): 겪은 결과만 워크북 칸 순서대로 맨 위에 보여 줘요. '까닭'을 묻는 칸은 넣지 않아요 */
+/* 교재에 옮겨 적을 것(12-18 교사 생각): 겪은 결과만 교재 칸 순서대로 맨 위에 보여 줘요. '까닭'을 묻는 칸은 넣지 않아요 */
 function recSum(){
   const row=(q,a)=>`<li><span class="q">${q}</span><span>${a}</span></li>`,todo=`<span class="t2">이 단계를 마치면 여기에 나와요.</span>`;
   const T=REC.tests,last=k=>{const a=T.filter(t=>t.k===k);return a[a.length-1];},m=last("mid"),b=last(0),p=last(2),rule=REC.rules[REC.rules.length-1];
@@ -542,7 +542,7 @@ function recSum(){
   s+=row("5개만 배웠을 때와 30개를 배웠을 때",m&&b?`정답률: 5개 <b>${m.pct}%</b> → 30개 <b>${b.pct}%</b>`:todo);
   s+=row("편식한 AI의 판단",p?`장미 싹 <b>${p.rs}개</b> 중 <b>${p.rw}개</b>를 바오밥이라고 했어요.`:todo);
   s+=row("정리",done.has(4)?`좋은 ( <b>품질</b> )의 데이터로 많은 ( <b>양</b> )의 학습을 할수록 인공지능의 문제 해결 능력이 향상된다.`:todo);
-  return `<section class="recsum"><h3>워크북 12쪽 [활동 5]에 옮겨 적을 것</h3><ul>${s}</ul><p class="tip">'왜'를 묻는 칸과 '조심해야 할 것'은 스스로 생각해서 써요.</p></section>`;
+  return `<section class="recsum"><h3>교재 12쪽 [활동 5]에 옮겨 적을 것</h3><ul>${s}</ul><p class="tip">'왜'를 묻는 칸과 '조심해야 할 것'은 스스로 생각해서 써요.</p></section>`;
 }
 function recOpen(focus){
   const sec=(k,name,body)=>`<section class="recsec" id="rec_${k}"><h3>${name}</h3>${body}</section>`;

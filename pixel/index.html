@@ -546,11 +546,11 @@ function recHas(){return REC[1].length||REC[2]||REC[3].length||REC[4].length||RE
 function recSync(){$("recOpen").hidden=!recHas();}
 function recClear(){REC[1]=[];REC[2]=null;REC[3]=[];REC[4]=[];REC.w=[];recR4=-1;recClose();recSync();}
 function recThumb(cells,n,cap){return `<figure><canvas width="${n*6}" height="${n*6}" data-n="${n}" data-c="${cells.join("")}"></canvas>${cap}</figure>`;}
-/* 워크북에 옮겨 적을 것(12-18 교사 생각): 겪은 결과만 워크북 칸 순서대로 맨 위에 보여 줘요. '까닭'을 묻는 칸은 넣지 않아요 */
+/* 교재에 옮겨 적을 것(12-18 교사 생각): 겪은 결과만 교재 칸 순서대로 맨 위에 보여 줘요. '까닭'을 묻는 칸은 넣지 않아요 */
 function recSum(){
   const has=w=>REC.w.some(x=>x.startsWith(w)),a=has("복제"),b=has("공유");
   const ans=`디지털 데이터는 ( ${a?"<b>복제</b>":"　　"} )와/과 ( ${b?"<b>공유</b>":"　　"} )이/가 쉽다.`+(a&&b?"":`<br><span class="t2">마지막 숨은 낱말을 모두 맞히면 채워져요.</span>`);
-  return `<section class="recsum"><h3>워크북 10쪽 [활동 5]에 옮겨 적을 것</h3><ul><li><span class="q">정리</span><span>${ans}</span></li></ul><p class="tip">나머지 네 질문은 스스로 생각해서 써요.</p></section>`;
+  return `<section class="recsum"><h3>교재 10쪽 [활동 5]에 옮겨 적을 것</h3><ul><li><span class="q">정리</span><span>${ans}</span></li></ul><p class="tip">나머지 네 질문은 스스로 생각해서 써요.</p></section>`;
 }
 function recOpen(focus){
   const sec=(k,body)=>`<section class="recsec" id="rec_${k}"><h3>${REC_NAME[k]}</h3>${body}</section>`,li=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;

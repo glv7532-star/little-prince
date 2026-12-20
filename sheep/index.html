@@ -135,7 +135,7 @@ html,body{overscroll-behavior-y:contain}
   #ctrl .cmds{gap:6px}#ctrl .cmd{padding:8px 10px}#ctrl .cmd b{font-size:1.05rem}#ctrl .cmd small{display:none}
   #ctrl .checks{gap:6px}#ctrl .chk{padding:6px 11px;font-size:.88rem}.fencebar .btn{padding:6px 10px;font-size:.85rem}
   #xopts .chk{padding:6px 11px;font-size:.88rem}.nextbtn{padding:10px}}
-/* 질문 먼저(12월 16일 교사 제안): 단계마다 활동 전에 그 단계의 워크북 질문 하나만 보여 주고, 활동 중에는 위쪽 띠로 계속 보여 줘요 */
+/* 질문 먼저(12월 16일 교사 제안): 단계마다 활동 전에 그 단계의 교재 질문 하나만 보여 주고, 활동 중에는 위쪽 띠로 계속 보여 줘요 */
 .qgate .qlbl{margin:0;color:var(--muted);font-size:.95rem}
 .qgate .qbig{margin:0;padding:16px 18px;border-radius:12px;background:var(--accent-bg);border-left:6px solid var(--accent);font-family:var(--display);font-size:1.3rem;line-height:1.5;word-break:keep-all}
 .qgate .btn{align-self:stretch;padding:14px;font-size:1.05rem}
@@ -212,7 +212,7 @@ html,body{overscroll-behavior-y:contain}
   <!-- 질문 먼저: 각 단계에 처음 들어갈 때 이 화면이 먼저 나와요 -->
   <section class="card qgate" id="qgate" hidden>
     <h2 id="qgTitle">1단계를 시작하기 전에</h2>
-    <p class="qlbl" id="qgLbl">이 단계를 마치면 워크북 15쪽에 답할 질문이에요. 먼저 읽고, 생각하면서 해 봐요.</p>
+    <p class="qlbl" id="qgLbl">이 단계를 마치면 교재 15쪽에 답할 질문이에요. 먼저 읽고, 생각하면서 해 봐요.</p>
     <p class="qbig" id="qgText"></p>
     <button class="btn primary" id="qGo">질문을 읽었어요. 시작하기</button>
   </section>
@@ -284,7 +284,7 @@ html,body{overscroll-behavior-y:contain}
       <button class="link" id="sample4">선생님이 생각한 분류 보기</button>
       <div class="ans3" id="sample4Text" hidden></div>
       <p class="closing">도움이 되는 양에게도 입마개와 울타리가 필요해요.<br>그리고 그 입마개를 그리는 건 사람의 몫이에요.</p>
-      <p class="qlast"><b>워크북 15쪽 [활동 2]의 마지막 질문이 남았어요.</b><br>사람은 누구나 실수를 할 수 있어요. 사람이 실수로 내린 명령을 AI가 따르지 않도록 막는 방법은 무엇일까요?<br><span style="color:var(--muted)">답하기 전에 아래 '더 해 보기'를 꼭 해 봐요.</span></p>
+      <p class="qlast"><b>교재 15쪽 [활동 2]의 마지막 질문이 남았어요.</b><br>사람은 누구나 실수를 할 수 있어요. 사람이 실수로 내린 명령을 AI가 따르지 않도록 막는 방법은 무엇일까요?<br><span style="color:var(--muted)">답하기 전에 아래 '더 해 보기'를 꼭 해 봐요.</span></p>
       <div class="extra"><p><b>마지막 질문에 답하기 전에 꼭 해 봐요.</b> 화가 난 어린 왕자가 잘못된 명령을 내린다면 양 로봇은 어떻게 할까요?</p><button class="btn primary" id="goX">더 해 보기: 잘못된 명령</button></div>
     </div>
   </section>
@@ -353,7 +353,7 @@ const $=id=>document.getElementById(id);
 const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const done=new Set();let cur=1;
-/* 질문 먼저(12월 16일 수업에서 교사 제안): 정보가 많은 화면에서 '다음'만 누르다 워크북 질문을 놓치지 않게,
+/* 질문 먼저(12월 16일 수업에서 교사 제안): 정보가 많은 화면에서 '다음'만 누르다 교재 질문을 놓치지 않게,
    단계에 처음 들어갈 때 그 단계 질문 하나만 먼저 보여 줘요. 다시 들어가거나 선생님 바로가기로 들어갈 때는 위쪽 띠만 보여요 */
 const QS={"1":["1단계","[활동 2] [1단계]","장미 싹이 먹힌 것은 누구의 책임일까요? (명령을 내린 사람 / 명령을 따른 양 로봇 / 양 로봇을 설계한 사람, 여러 개 골라도 돼요) 그렇게 생각한 이유는 무엇인가요?"],
   "2":["2단계","[활동 2] [2단계]","양에게 입마개를 채웠지만, '바오밥 싹 모두 먹기'와 '장미 싹 지키기'를 동시에 이룰 수 없던 이유는 무엇인가요?"],
@@ -365,7 +365,7 @@ function gateSync(){const k=String(cur),q=QS[k],st=$("step"+k);
   $("qbandT").textContent=q[2];st.querySelector("h2").after($("qband"));
   const open=!gateOff&&!instant&&!seenQ.has(k);
   $("qgate").hidden=!open;st.hidden=open;$("qband").hidden=open;
-  if(open){$("qgTitle").textContent=`${q[0]}를 시작하기 전에`;$("qgLbl").textContent=`이 단계를 마치면 워크북 15쪽 ${q[1]} 질문에 답해요. 먼저 읽고, 생각하면서 해 봐요.`;$("qgText").textContent=q[2];}}
+  if(open){$("qgTitle").textContent=`${q[0]}를 시작하기 전에`;$("qgLbl").textContent=`이 단계를 마치면 교재 15쪽 ${q[1]} 질문에 답해요. 먼저 읽고, 생각하면서 해 봐요.`;$("qgText").textContent=q[2];}}
 
 function show(n){cur=n;
   for(const i of ["1","2","3","4","X"])$("step"+i).hidden=String(n)!==i;
@@ -807,9 +807,9 @@ function recDayHTML(d,i){const s=d.s,yes=(ok,t)=>`<span class="${ok?"ok":"no"}">
   const res=[yes(!s.left,`바오밥 싹 4개 중 ${4-s.left}개 먹음`),yes(!s.rose,s.rose?"장미 먹힘":"장미 지킴"),yes(!s.good,`장미 싹 2개 중 ${2-s.good}개 지킴`),yes(!s.flower,`소박한 꽃 2송이 중 ${2-s.flower}송이 지킴`)];
   if(d.st==="3"&&d.ask)res.push(`어린 왕자가 불려 온 횟수 ${s.asks}번`);
   return `<div class="rect"><b class="t">${i}번째 하루</b><p>${rules.map(esc).join(" · ")}</p><p>${res.join(" · ")}</p></div>`;}
-/* 워크북에 옮겨 적을 것(12-18 교사 생각): 겪은 결과만 워크북 칸 순서대로 맨 위에 보여 줘요. '까닭'을 묻는 칸은 넣지 않아요 */
+/* 교재에 옮겨 적을 것(12-18 교사 생각): 겪은 결과만 교재 칸 순서대로 맨 위에 보여 줘요. '까닭'을 묻는 칸은 넣지 않아요 */
 function recSum(){
-  return `<section class="recsum"><h3>워크북 15쪽 [활동 2]</h3><p class="tip">이 쪽은 모두 생각해서 쓰는 칸이에요. 아래 자세한 기록에서 내가 해 본 하루들을 근거로 삼아 써요. 마지막 질문은 '더 해 보기: 잘못된 명령'을 한 뒤에 써요.</p></section>`;
+  return `<section class="recsum"><h3>교재 15쪽 [활동 2]</h3><p class="tip">이 쪽은 모두 생각해서 쓰는 칸이에요. 아래 자세한 기록에서 내가 해 본 하루들을 근거로 삼아 써요. 마지막 질문은 '더 해 보기: 잘못된 명령'을 한 뒤에 써요.</p></section>`;
 }
 function recOpen(focus){
   const sec=(k,name,body)=>`<section class="recsec" id="rec_${k}"><h3>${name}</h3>${body}</section>`,D=st=>REC.days.filter(d=>d.st===st);
