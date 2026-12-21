@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로봇과 AI가 바꾼 일 · 조사 자료실</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap">
+<style>
+:root{
+  --bg:#efe8d8; --paper:#fbf7ee; --ink:#2f3a2c; --muted:#6c7462; --line:#d8ceb6;
+  --navy:#2d5d7b; --coral:#e08a74; --yellow:#f2c94c; --mark:#f7dd7a;
+  --store:#c9644f; --factory:#2d5d7b; --road:#4f7d3f;
+  --display:"Gaegu","Gowun Dodum",cursive; --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#141b26; --paper:#1f2836; --ink:#ece6d6; --muted:#a3a99c; --line:#334156;
+  --navy:#8cc0e0; --coral:#f0a08a; --mark:#8a6d12;
+  --store:#f0a08a; --factory:#8cc0e0; --road:#9cc98a; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.7;margin:0;
+  padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-family:var(--display);font-weight:700;font-size:2.3rem;line-height:1.1;margin:0;word-break:keep-all}
+.lead{margin:6px 0 0;color:var(--muted);font-size:.95rem;word-break:keep-all}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
+.box h2{font-family:var(--display);font-weight:700;font-size:1.45rem;line-height:1.2;margin:0 0 6px}
+.guide{display:grid;grid-template-columns:1.25fr 1fr;gap:4px 24px}
+@media (max-width:760px){.guide{grid-template-columns:1fr}}
+.rows{margin:0;padding:0;list-style:none;counter-reset:r}
+.rows li{counter-increment:r;position:relative;padding-left:2.1em;margin:4px 0;word-break:keep-all;line-height:1.5}
+.rows li::before{content:counter(r);position:absolute;left:0;top:.05em;width:1.55em;height:1.55em;border-radius:50%;
+  background:var(--ink);color:var(--paper);font-size:.85em;display:flex;align-items:center;justify-content:center;font-weight:700}
+.steps{margin:0;padding-left:1.2em;word-break:keep-all;line-height:1.55}
+.steps li{margin:3px 0}
+.tip{margin:8px 0 0;color:var(--muted);font-size:.92rem;word-break:keep-all;line-height:1.5}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tab{font:inherit;font-size:1.02rem;border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:16px;
+  min-height:64px;padding:6px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  line-height:1.25;touch-action:manipulation;word-break:keep-all;text-align:center}
+.tab .ic{font-size:1.35rem;line-height:1}
+.tab .nm{font-weight:700}
+.tab .ct{font-size:.8rem;color:var(--muted)}
+.tab[aria-pressed="true"]{background:var(--fc);border-color:var(--fc);color:#fff}
+.tab[aria-pressed="true"] .ct{color:#fff;opacity:.9}
+@media (prefers-color-scheme: dark){.tab[aria-pressed="true"]{color:#141b26}.tab[aria-pressed="true"] .ct{color:#141b26}}
+.tab:active{transform:translateY(1px)}
+.find{display:flex;gap:8px;align-items:center}
+.find label{position:relative;flex:1;display:block}
+.find input{width:100%;font:inherit;font-size:1.05rem;height:54px;border:2px solid var(--line);border-radius:14px;background:var(--paper);
+  color:var(--ink);padding:0 14px 0 44px;outline:none;-webkit-appearance:none;appearance:none}
+.find input:focus{border-color:var(--fc)}
+.find input::-webkit-search-cancel-button{display:none}
+.find .mag{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--muted);pointer-events:none}
+.btn{font:inherit;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;height:54px;padding:0 14px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;touch-action:manipulation;font-size:.95rem;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.chipset{display:flex;flex-direction:column;gap:6px}
+.chipline{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.chipline .lab{font-size:.85rem;color:var(--muted);margin-right:2px;white-space:nowrap}
+.chip{font:inherit;font-size:.98rem;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;
+  min-height:44px;padding:4px 14px;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+.chip.start{border-color:var(--fc);border-style:solid}
+.chip.start::after{content:" 교재";font-size:.72rem;color:var(--muted);margin-left:2px}
+.chip[aria-pressed="true"]{background:var(--fc);border-color:var(--fc);color:#fff}
+.chip[aria-pressed="true"]::after{color:#fff}
+@media (prefers-color-scheme: dark){.chip[aria-pressed="true"],.chip[aria-pressed="true"]::after{color:#141b26}}
+.status{margin:2px 2px 0;color:var(--muted);font-size:.95rem;word-break:keep-all}
+.status b{color:var(--ink)}
+.others{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.others .btn{height:44px;font-size:.92rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;align-items:start}
+@media (max-width:420px){.grid{grid-template-columns:1fr}}
+@media (max-width:560px){h1{font-size:1.9rem}.box{padding:12px 14px}.rows li,.steps{font-size:.95rem}.box h2{font-size:1.3rem}.tab{min-height:58px;font-size:.95rem}.card{padding:12px 14px 10px}}
+.card{background:var(--paper);border:1px solid var(--line);border-left:8px solid var(--fc);border-radius:16px;padding:14px 18px 12px;
+  display:flex;flex-direction:column;gap:6px}
+.card .top{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.no{font-size:.8rem;font-weight:700;border-radius:999px;padding:1px 10px;background:var(--fc);color:#fff;line-height:1.6}
+@media (prefers-color-scheme: dark){.no{color:#141b26}}
+.kw{font:inherit;font-size:.8rem;color:var(--muted);border:1px solid var(--line);background:transparent;border-radius:999px;padding:1px 9px;
+  cursor:pointer;line-height:1.6;min-height:28px}
+.card h3{font-family:var(--display);font-weight:700;font-size:1.5rem;line-height:1.2;margin:2px 0 0;word-break:keep-all}
+.card p{margin:0;font-size:1.02rem;word-break:keep-all}
+.card .src{font-size:.8rem;color:var(--muted);line-height:1.45;margin-top:2px;word-break:keep-all}
+mark{background:var(--mark);color:inherit;border-radius:4px;padding:0 2px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:22px 10px;border:2px dashed var(--line);border-radius:16px;word-break:keep-all}
+.web{border:2px dashed var(--fc)}
+.web p{margin:4px 0;word-break:keep-all;line-height:1.55}
+.webbtn{display:inline-flex;align-items:center;gap:8px;margin:8px 0 4px;min-height:54px;padding:8px 18px;border-radius:14px;background:var(--fc);color:#fff;
+  text-decoration:none;font-weight:700;font-size:1.02rem;word-break:keep-all;line-height:1.35}
+@media (prefers-color-scheme: dark){.webbtn{color:#141b26}}
+.warn{font-size:.95rem;border-left:4px solid var(--yellow);padding:4px 0 4px 10px;margin-top:8px!important}
+details.box summary{cursor:pointer;font-weight:700;padding:4px 0;list-style-position:inside}
+details.box[open] summary{margin-bottom:6px}
+.made{font-size:.95rem;word-break:keep-all;line-height:1.6}
+.srclist h4{margin:14px 0 4px;font-size:1rem}
+.srclist ol{margin:0;padding-left:1.4em;font-size:.88rem;line-height:1.55;word-break:break-all}
+.srclist a{color:var(--navy)}
+footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:4px;word-break:keep-all}
+.totop{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:18px;width:54px;height:54px;border-radius:50%;
+  border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:1.3rem;cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,.18);touch-action:manipulation}
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+  <header>
+    <h1>로봇과 AI가 바꾼 일, 조사 자료실</h1>
+    <p class="lead">어린 왕자와 일곱 번째 별 · 15~16차시 · 교재 23쪽 표를 채울 때 써요</p>
+  </header>
+
+  <section class="box guide" aria-label="찾을 것과 쓰는 방법">
+    <div>
+      <h2>찾을 것: 23쪽 표의 네 줄</h2>
+      <ol class="rows">
+        <li>AI나 로봇이 사람을 대신하게 된 일</li>
+        <li>AI나 로봇 덕분에 사람이 더 잘할 수 있게 된 일</li>
+        <li>사람이 더 잘해서 아직도 사람이 직접 하는 일</li>
+        <li>AI나 로봇이 도입되어 새롭게 생긴 사람의 일</li>
+      </ol>
+    </div>
+    <div>
+      <h2>이렇게 써요</h2>
+      <ol class="steps">
+        <li>우리 모둠이 맡은 분야를 눌러요.</li>
+        <li>낱말 단추를 누르거나 찾기 칸에 써서 자료를 찾아요.</li>
+        <li>내가 맡은 줄에 들어갈 내용을 <b>짧은 말로</b> 적어요.</li>
+      </ol>
+      <p class="tip">자료 한 장에 여러 줄의 답이 섞여 있어요. 어느 줄에 들어갈지는 읽고 스스로 정해요.</p>
+    </div>
+  </section>
+
+  <nav class="tabs" id="tabs" aria-label="분야 고르기"></nav>
+
+  <div class="find" role="search">
+    <label>
+      <svg class="mag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      <input id="q" type="search" placeholder="낱말로 찾기 (예: 관제사)" autocomplete="off" enterkeyhint="search" aria-label="자료에서 낱말로 찾기">
+    </label>
+    <button class="btn" id="clear" type="button" hidden>지우기</button>
+  </div>
+
+  <div class="chipset" id="chips" aria-label="낱말 단추"></div>
+
+  <div>
+    <p class="status" id="status" aria-live="polite"></p>
+    <div class="others" id="others"></div>
+  </div>
+
+  <main class="grid" id="cards"></main>
+
+  <section class="box web" id="web" aria-label="웹에서 더 찾아보기">
+    <h2>자료에서 못 찾았나요?</h2>
+    <p>여기 자료를 먼저 다 읽어 보고, 그래도 원하는 답이 없거나 마음에 드는 게 없을 때만 웹에서 더 찾아요.</p>
+    <a class="webbtn" id="webbtn" href="#" target="_blank" rel="noopener"></a>
+    <p class="warn">맨 위 AI 요약은 그대로 옮기지 말고, 기사를 하나 열어 확인한 것만 적어요.</p>
+  </section>
+
+  <details class="box">
+    <summary>이 자료를 만든 방법과 출처 보기</summary>
+    <p class="made">선생님이 AI(Claude)와 함께 신문 기사, 정부·기관 자료, 연구 보고서를 찾아 사실을 확인한 뒤 6학년이 읽기 쉬운 말로 새로 썼어요. 기사 문장을 그대로 옮기지 않았고, 숫자는 출처에 나온 것만 썼어요. 회사나 상품 이름은 빼고 썼어요. 2026년 12월에 만들었어요.</p>
+    <div class="srclist" id="srclist"></div>
+  </details>
+
+  <footer>선생님이 AI(Claude)와 함께 만든 자료 · 2026년 12월</footer>
+</div>
+<button class="totop" id="totop" type="button" aria-label="맨 위로" hidden>↑</button>
+
+<script>
+(function(){
+"use strict";
+
+var FIELDS = [
+  {id:"store", name:"가게와 식당", short:"가", icon:"🏪",
+   start:["키오스크","서빙 로봇","무인 매장"], more:["조리 로봇","배달 로봇","AI 전화"], web:"식당 로봇 일자리"},
+  {id:"factory", name:"공장과 택배", short:"공", icon:"🏭",
+   start:["물류 로봇","스마트 공장","택배 분류 로봇"], more:["AI 검사","협동 로봇","드론 배송"], web:"공장 로봇 일자리"},
+  {id:"road", name:"도로와 교통", short:"도", icon:"🚦",
+   start:["하이패스","무인 주차장","버스 도착 알림"], more:["자율주행 버스","스마트 횡단보도","AI 신호등","무인 지하철"], web:"자율주행 교통 일자리"}
+];
+
+var SRC = {
+  kli:{s:"한국노동연구원(2026)", l:"한국노동연구원 「노동리뷰」 2026년 2월호 – 외식업의 서비스 로봇 도입과 일터의 변화", u:"https://repository.kli.re.kr/bitstream/2021.oak/11963/2/%EB%85%B8%EB%8F%99%EB%A6%AC%EB%B7%B0_no.251_2026.2_2.pdf"},
+  bf1:{s:"인사이트(2026)", l:"인사이트, 2026. 1. 28. – 장벽 없는 키오스크 설치 의무 전면 시행(보건복지부 발표)", u:"https://www.insight.co.kr/news/540433"},
+  bf2:{s:"뉴시스(2026)", l:"뉴시스, 2026. 7. 31. – 장벽 없는 키오스크 의무화 반년, 현장 점검", u:"https://www.newsis.com/view/NISX20260731_0003730818"},
+  dg1:{s:"내 손안에 서울(2022)", l:"내 손안에 서울, 2022. 10. – 디지털배움터에서 키오스크 주문을 배우는 어르신", u:"https://mediahub.seoul.go.kr/archives/2006001"},
+  dg2:{s:"내 손안에 서울(2022)", l:"내 손안에 서울, 2022. 10. 28. – 무료 디지털배움터와 디지털안내사", u:"https://mediahub.seoul.go.kr/archives/2005996"},
+  dg3:{s:"서울시(2021)", l:"서울시 보도자료, 2021. – 어르신 강사가 어르신을 가르치는 디지털 교육 강사단", u:"https://news.seoul.go.kr/gov/?p=527146"},
+  bw:{s:"비즈워치(2023)", l:"비즈워치, 2023. 4. 13. – 서빙 로봇이 일하는 식당", u:"https://news.bizwatch.co.kr/article/consumer/2023/04/13/0014"},
+  hk25:{s:"한국경제(2025)", l:"한국경제, 2025. 2. 19. – 서빙 로봇 보급과 구독·렌털", u:"https://www.hankyung.com/article/202502195330i"},
+  ns25:{s:"뉴시스(2025)", l:"뉴시스, 2025. 2. 19. – 늘어나는 서빙 로봇과 식당 운영", u:"https://mobile.newsis.com/view/NISX20250219_0003070457"},
+  et18:{s:"전자신문(2018)", l:"전자신문, 2018. 9. 12. – 로봇이 가져다줄 새로운 일감", u:"https://m.etnews.com/20180912000148"},
+  mk25:{s:"스페셜리포트(2025)", l:"「어느 날, 직원이 사라졌다」 스페셜리포트, 2025. 9. 2.(카드사 빅데이터 분석 인용)", u:"https://v.daum.net/v/20250902070611585"},
+  dh26:{s:"동행일보(2026)", l:"동행일보, 2026. 10. 29. – 무인 과일 가게 운영 이야기", u:"https://www.dhilbo.co.kr/news/articleView.html?idxno=2176"},
+  ytn23:{s:"YTN(2023)", l:"YTN, 2023. 9. 21. – 늘어나는 무인 가게 절도", u:"https://www.ytn.co.kr/_ln/0134_202309211120523467"},
+  ytn24:{s:"YTN(2024)", l:"YTN, 2024. 6. 21. – CCTV로 절도를 지켜본 무인 매장 주인", u:"https://www.ytn.co.kr/_ln/0103_202406211319125637"},
+  tf2:{s:"더팩트", l:"더팩트 송년 기획 – 무인 아이스크림 가게 주인의 이야기", u:"https://news.tf.co.kr/read/ogmeta/1989400.htm"},
+  ns23:{s:"뉴시스(2023)", l:"뉴시스, 2023. 11. 22. – 학교 급식 조리 로봇 첫 공개", u:"https://www.newsis.com/view/NISX20231122_0002531639"},
+  hg23:{s:"한국교육신문(2023)", l:"한국교육신문, 2023. 11. – 학교 급식실에 등장한 조리 로봇", u:"https://hangyo.com/mobile/article.html?no=100461"},
+  md24:{s:"매일신문(2024)", l:"매일신문, 2024. 10. 7. – 경북 학교 급식실의 튀김 로봇", u:"https://www.imaeil.com/page/view/2024100713364826046"},
+  jj24:{s:"전북일보(2024)", l:"전북일보, 2024. 9. 19. – 학교 급식 튀김 로봇 첫 배치", u:"https://jjan.kr/article/20240919580200"},
+  sc25:{s:"서울신문(2025)", l:"서울신문, 2025. 12. 1. – 제주 학교 급식에 AI 조리 로봇", u:"https://m.seoul.co.kr/news/2025/12/01/20251201500278"},
+  motie:{s:"산업통상자원부(2023)", l:"산업통상자원부, 2023. 11. 16. – 실외이동로봇 시대 개막(보도자료)", u:"https://www.motir.go.kr/kor/article/ATCL8764a1224/155118512/view"},
+  ctrl:{s:"산업일보", l:"산업일보 – AI·로봇 시대에 새로 생긴 일자리, 로봇 관제", u:"https://kidd.co.kr/news/238332"},
+  mtn24:{s:"MTN(2024)", l:"MTN, 2024. 12. 24. – 배달 로봇 사고와 외식업계의 과제", u:"https://news.mtn.co.kr/news-detail/2024122417334044382"},
+  law:{s:"법률 해설 글", l:"법률 해설 글 – 배달 로봇과 차량 접촉 사고, 책임은 누구에게?", u:"https://www.jipyong.com/kr/board/news_view.php?seq=13807"},
+  inews:{s:"아이뉴스24", l:"아이뉴스24 – 통신사 AI 통화비서의 전화 예약 자동화", u:"https://www.inews24.com/view/wrlted/1509838"},
+  tel:{s:"통신사 서비스 안내", l:"통신사 AI 통화비서 서비스 안내 누리집", u:"https://product.kt.com/static/prodetail/1453/mobile/itemForte/html/forte_20230703113812.html"},
+  et19:{s:"전자신문(2019)", l:"전자신문, 2019. 8. 27. – 예약 전화를 받는 AI", u:"https://m.etnews.com/20190827000203"},
+  mtn22:{s:"MTN(2022)", l:"MTN, 2022. 7. 15. – 로봇이 움직이는 물류센터 르포", u:"https://news.mtn.co.kr/news-detail/2022071511100396484"},
+  zd26:{s:"지디넷코리아(2026)", l:"지디넷코리아, 2026. 10. 29. – 로봇이 움직이는 물류센터 가 보니", u:"https://zdnet.co.kr/view/?no=20261029175756"},
+  mtn26:{s:"MTN(2026)", l:"MTN, 2026. 2. 9. – 물류 현장의 자율주행 로봇", u:"https://news.mtn.co.kr/news-detail/2026020916395823851"},
+  zd23:{s:"지디넷코리아(2023)", l:"지디넷코리아, 2023. 12. 24. – 물류센터 집품 로봇", u:"https://zdnet.co.kr/view/?no=20231222165139"},
+  mt22:{s:"머니투데이(2022)", l:"머니투데이, 2022. 7. 17. – 로봇 130대가 일하는 물류센터", u:"https://www.mt.co.kr/industry/2022/07/17/2022071709293958974"},
+  ks:{s:"학술 논문(2022)", l:"물류센터 로봇의 이동 경로 계획 연구(학술 논문, 2022)", u:"https://koreascience.kr/article/JAKO202234060814027.pdf"},
+  nd17:{s:"뉴데일리(2017)", l:"뉴데일리, 2017. 10. 2. – 자동 분류 장치가 바꾼 택배 터미널", u:"https://biz.newdaily.co.kr/site/data/html/2017/10/02/2017100210003.amp.html"},
+  dl:{s:"데일리안", l:"데일리안 – 택배 자동 분류기 도입과 분류 도우미", u:"https://m.dailian.co.kr/news/view/731521"},
+  hkm17:{s:"한경비즈니스(2017)", l:"한경비즈니스, 2017. 2. – 자동 분류가 가져온 오전 배송", u:"https://magazine.hankyung.com/business/article/201702202329b"},
+  sc21:{s:"서울신문(2021)", l:"서울신문, 2021. 2. 1. – 지방 소도시 택배 분류 현실", u:"https://www.seoul.co.kr/news/newsView.php?id=20210201016006"},
+  in21:{s:"아이뉴스24(2021)", l:"아이뉴스24, 2021. 7. 29. – AI로 공장 설비 고장을 미리 진단", u:"https://www.inews24.com/view/1390593"},
+  ndy21:{s:"뉴데일리(2021)", l:"뉴데일리, 2021. 7. 29. – 설비 상태를 휴대전화·컴퓨터로 살피는 관제", u:"https://biz.newdaily.co.kr/site/data/html/2021/07/29/2021072900018.amp.html"},
+  zd19:{s:"지디넷코리아(2019)", l:"지디넷코리아, 2019. 12. 18. – AI 머신비전과 품질 검사", u:"https://zdnet.co.kr/view/?no=20191218152315"},
+  et25:{s:"전자신문(2025)", l:"전자신문, 2025. 10. 21. – 카메라에 AI를 넣은 품질 검사", u:"https://www.etnews.com/20251021000369"},
+  kidd1:{s:"산업일보", l:"산업일보 – AI 비전 검사의 발전과 한계", u:"https://kidd.co.kr/news/229558"},
+  kidd2:{s:"산업일보", l:"산업일보 – 스마트팩토리 AI의 데이터 문제와 계속 배우기", u:"https://kidd.co.kr/news/230649"},
+  koddi:{s:"한국장애인개발원 웹진", l:"한국장애인개발원 웹진 「디딤돌」 – 데이터 라벨러는 무슨 일을 하나요?", u:"https://www.koddi.or.kr/webzine/didimdol/vol295/subpage_102.html"},
+  sc25b:{s:"서울신문(2025)", l:"서울신문, 2025. 2. 17. – AI를 가르치는 데이터 라벨러", u:"https://m.seoul.co.kr/news/2025/02/18/20250218004001"},
+  et20:{s:"전자신문(2020)", l:"전자신문, 2020. 6. 12. – 데이터 라벨링이란?", u:"https://www.etnews.com/20200612000096"},
+  kist:{s:"한국과학기술연구원 자료", l:"한국과학기술연구원(KIST) 자료 – 협동로봇", u:"https://kist.re.kr/_attach/kist/file/2023/12/MrNNDNwDTycsamySOBsyGKsHFa.pdf"},
+  rw:{s:"자동화 기업 기술 글", l:"협동 로봇의 안전 방식 설명(자동화 기업 기술 블로그)", u:"https://rockwellautomation.com/ko-kr/company/news/blogs/embracing-the-future-of-collaborative-robots.html"},
+  et18b:{s:"전자신문(2018)", l:"전자신문, 2018. 3. 30. – 사람과 함께 일하는 협동로봇", u:"https://www.etnews.com/20180330000266"},
+  kr25:{s:"정책브리핑(2025)", l:"대한민국 정책브리핑, 2025. – 섬·공원 드론 배송 166곳으로 확대", u:"https://m.korea.kr/news/policyNewsView.do?newsId=148945252"},
+  nc:{s:"노컷뉴스", l:"노컷뉴스 – 응급 혈액 드론 배송 성공", u:"https://www.nocutnews.co.kr/news/6493150"},
+  kk26:{s:"쿠키뉴스(2026)", l:"쿠키뉴스, 2026. 3. 13. – 섬 지역 상비약 드론 배송 검토", u:"https://www.kukinews.com/article/view/kuk202603120228"},
+  hkj26:{s:"한경 잡앤조이(2026)", l:"한경 잡앤조이, 2026. 6. – 무인 배송 시대의 일자리", u:"https://magazine.hankyung.com/job-joy/article/202606022262d"},
+  hp:{s:"정책브리핑", l:"대한민국 정책브리핑 – 달리던 속도 그대로 통과하는 다차로 하이패스", u:"https://m.korea.kr/news/issueQAView.do?newsId=148827984"},
+  st:{s:"정책브리핑(2024)", l:"대한민국 정책브리핑, 2024. 5. – 번호판 인식 스마트톨링 시범사업", u:"https://m.korea.kr/news/policyNewsView.do?newsId=148929569"},
+  wk:{s:"위키트리", l:"위키트리 – 스마트 톨링 확대와 요금소 직원", u:"https://www.wikitree.co.kr/articles/1138152"},
+  pk19:{s:"학술 논문(2019)", l:"디지털산업정보학회 논문지, 2019. 9. – 무인 주차 관제 연구", u:"https://koreascience.kr/article/JAKO201928463079616.pdf"},
+  pk:{s:"스마트도시 누리집", l:"국토교통부 스마트도시 누리집 – 주차 통합 관제 시스템", u:"https://smartcity.go.kr/2024/12/13/%ec%a3%bc%ec%b0%a8%ed%86%b5%ed%95%a9%ea%b4%80%ec%a0%9c%ec%8b%9c%ec%8a%a4%ed%85%9c/"},
+  aj22:{s:"아주경제(2022)", l:"아주경제, 2022. 2. 6. – 스마트 주차장 플랫폼", u:"https://www.ajunews.com/view/20220206172825742"},
+  hd:{s:"헤럴드경제(영문)", l:"헤럴드경제 영문 기사 – 파주시 공영주차장 24시간 상담 센터 시범 운영", u:"https://biz.heraldcorp.com/article/10933197"},
+  bis:{s:"서울시 자료", l:"서울시 TOPIS 버스정보시스템 소개 자료", u:"https://seoulsolution.kr/sites/default/files/vimeo/3.%20TOPIS%20Bus%20Information%20System.pdf"},
+  bis19:{s:"학술 논문(2019)", l:"대한토목학회논문집, 2019 – 버스 도착 시간 예측 연구", u:"https://koreascience.kr/article/JAKO201911464411053.pdf"},
+  last:{s:"내 손안에 서울", l:"내 손안에 서울 – 제시간에 도착하는 버스(막차 정보 안내)", u:"https://mediahub.seoul.go.kr/archives/157330"},
+  bis12:{s:"학술 발표 논문(2012)", l:"스마트폰을 활용한 버스정보시스템 연구(학술 발표 논문, 2012)", u:"https://koreascience.or.kr/article/CFKO201229149569543.pdf"},
+  topis:{s:"내 손안에 서울", l:"내 손안에 서울 – 서울의 교통, 한눈에 본다(교통정보센터)", u:"https://mediahub.seoul.go.kr/archives/154954"},
+  topis3:{s:"서울시 교통 누리집", l:"서울시 교통 누리집 – 교통·재난 24시간 통합 모니터링", u:"https://news.seoul.go.kr/traffic/archives/13341"},
+  a160:{s:"내 손안에 서울(2024)", l:"내 손안에 서울, 2024. 11. 25. – 새벽 출근길 돕는 자율주행버스", u:"https://mediahub.seoul.go.kr/archives/2012789"},
+  sc24:{s:"서울신문(2024)", l:"서울신문, 2024. 11. 26. – 새벽동행 자율주행 버스 첫 운행", u:"https://m.seoul.co.kr/news/society/2024/11/26/20241126500116"},
+  gs24:{s:"서울신문(2024)", l:"서울신문, 2024. 11. 27. – 새벽을 밝히는 자율주행 버스", u:"https://m.go.seoul.co.kr/news/publicnews/local_govern/news_local/2024/11/27/20241127021001"},
+  cg:{s:"내 손안에 서울(2025)", l:"내 손안에 서울, 2025. 9. 23. – 운전석 없는 자율주행버스 청계천 운행", u:"https://mediahub.seoul.go.kr/archives/2015701"},
+  hk26:{s:"한국경제(2026)", l:"한국경제, 2026. 3. 31. – 새벽 자율주행 버스 탑승기", u:"https://www.hankyung.com/article/2026033193881"},
+  a741:{s:"스마트도시 누리집(2026)", l:"스마트도시 누리집, 2026. 3. – 전 구간 자율주행 새벽 버스 노선 추가", u:"https://smartcity.go.kr/?p=50043"},
+  sw:{s:"내 손안에 서울", l:"내 손안에 서울 – 스마트하게 확 달라진 횡단보도", u:"https://mediahub.seoul.go.kr/archives/2000416"},
+  sw21:{s:"스마트도시 누리집(2021)", l:"스마트도시 누리집, 2021. 4. – 스마트 횡단보도 이야기", u:"https://smartcity.go.kr/2021/04/29/it%EA%B0%95%EA%B5%AD%EC%97%90%EC%84%9C-%EB%A7%8C%EB%93%A0-%ED%9A%A1%EB%8B%A8%EB%B3%B4%EB%8F%84%EC%97%90%EB%8A%94-%ED%8A%B9%EB%B3%84%ED%95%9C-%EC%A0%90%EC%9D%B4-%EC%9E%88%EB%8B%A4/"},
+  sc22:{s:"서울신문(2022)", l:"서울신문, 2022. 6. 15. – 충주 똑똑한 신호등, 초록불 10초 연장", u:"https://m.go.seoul.co.kr/news/2022/06/15/20220615012017"},
+  ytn26:{s:"YTN(2026)", l:"YTN, 2026. 1. – AI가 보행자를 알아보고 신호를 늘리는 횡단보도", u:"https://www.ytn.co.kr/_ln/0115_202601120257203816"},
+  sg25:{s:"세계일보(2025)", l:"세계일보, 2025. 9. 7. – 학교 앞 보행신호 자동연장 시스템", u:"https://www.segye.com/newsView/20250907511459"},
+  dm26:{s:"다음 뉴스(2026)", l:"다음 뉴스, 2026. 7. 27. – 등하굣길을 지키는 노인 일자리 어르신들", u:"https://v.daum.net/v/20260727181615300"},
+  mh21:{s:"내 손안에 서울(2021)", l:"내 손안에 서울, 2021. 4. 5. – 우리 아이 등하굣길 안전", u:"https://mediahub.seoul.go.kr/archives/2001133"},
+  x23:{s:"스마트도시 누리집(2023)", l:"스마트도시 누리집, 2023. 6. – 서울 첫 스마트 교차로 시범지구", u:"https://smartcity.go.kr/?p=35441"},
+  x:{s:"스마트도시 누리집", l:"스마트도시 누리집 – 스마트 교차로 시스템(긴급차량 우선 신호)", u:"https://smartcity.go.kr/?p=42928"},
+  gn26:{s:"MTN(2026)", l:"MTN, 2026. 9. – 강릉시 AI 신호 제어와 스마트 횡단보도", u:"https://news.mtn.co.kr/news-detail/2026091923204035151"},
+  rj13:{s:"철도저널(2013)", l:"한국철도학회 「철도저널」, 2013. 4. – 신분당선 원격 차량 제어", u:"https://koreascience.kr/article/JAKO201322045996403.pdf"},
+  sc16:{s:"서울신문(2016)", l:"서울신문(연합뉴스), 2016. 1. 30. – 신분당선 연장선 개통", u:"https://seoul.co.kr/news/society/2016/01/30/20160130800016"},
+  kh25:{s:"경향신문(2025)", l:"경향신문, 2025. 6. 2. – 기관사 없는 노선의 비상 대응", u:"https://www.khan.co.kr/article/202506021633001"}
+};
+
+var CARDS = [
+/* ───── 가게와 식당 ───── */
+{f:"store", k:["키오스크"], t:"계산대 대신 화면 앞에 줄을 서요",
+ b:"패스트푸드점이나 카페에서는 손님이 키오스크 화면을 눌러 메뉴를 고르고 직접 돈을 내요. 예전에 계산대 직원이 하던 주문 받기와 계산을 화면이 맡게 된 거예요. 식탁에 붙은 작은 태블릿이나 손님의 휴대전화로 주문하는 식당도 늘었어요. 한 조사에서 무인 주문기를 쓰는 음식점은 2017년에는 100곳 중 1곳도 안 됐지만, 2024년에는 100곳 중 13곳쯤으로 늘었어요.",
+ s:["kli"]},
+{f:"store", k:["키오스크"], t:"화면이 잘 못 하는 일",
+ b:"주문을 화면으로 받으면 직원이 손님과 이야기하며 메뉴를 추천할 기회가 줄어요. 손님이 무엇을 원하는지 살피고, 메뉴를 설명하고, 알맞은 음식을 권하는 일은 대화로 해야 잘돼요. 식당 일의 변화를 연구한 보고서는 이런 일에는 여전히 사람이 필요하다고 말해요.",
+ s:["kli"]},
+{f:"store", k:["키오스크"], t:"누구나 쓸 수 있어야 하는 키오스크",
+ b:"2026년 1월 28일부터 키오스크를 두는 곳은 장애인과 어르신도 쓸 수 있는 ‘장벽 없는 키오스크’를 갖춰야 해요. 화면 글자를 소리로 읽어 주고, 글자를 크게 키우고, 수어로 안내하고, 화면 높이를 낮출 수 있는 키오스크예요. 아주 작은 가게는 그 대신 도와주는 기계나 호출벨을 달거나, 도와줄 직원을 두면 돼요. 그런데 반년 뒤 한 신문사가 가게 18곳을 둘러보니 6곳은 이 기능이 제대로 작동하지 않았어요.",
+ s:["bf1","bf2"]},
+{f:"store", k:["키오스크"], t:"키오스크 쓰는 법을 알려 주는 사람들",
+ b:"키오스크가 낯설고 두렵다는 어르신이 많아요. 그래서 ‘디지털배움터’에서는 진짜와 똑같은 연습용 키오스크로 햄버거나 음료를 주문해 보며 배워요. 이곳에서는 가르치는 강사와 옆에서 돕는 도우미가 짝을 지어 일해요. 어르신이 자주 가는 곳을 돌며 그 자리에서 사용법을 알려 주는 ‘디지털 안내사’도 있고, 어르신이 어르신을 가르치는 강사단도 생겼어요.",
+ s:["dg1","dg2","dg3"]},
+{f:"store", k:["서빙 로봇"], t:"음식을 나르는 로봇",
+ b:"서빙 로봇은 주방에서 손님 식탁까지 음식을 실어 날라요. 센서로 길을 살피고, 누가 앞을 막으면 스스로 속도를 줄여요. 식당에서 일하는 사람들은 로봇 한 대가 홀 직원 반 명쯤의 일을 한다고 봐요. 무거운 그릇을 덜 들고 다니니 몸이 덜 힘들다는 이야기도 있어요.",
+ s:["kli","bw"]},
+{f:"store", k:["서빙 로봇"], t:"로봇이 가져오면 사람이 차려요",
+ b:"서빙 로봇은 음식을 옮기는 일 말고는 할 수 없어요. 그래서 어떤 식당은 로봇이 근처까지 음식을 가져오면 직원이 받아서 손님 앞에 보기 좋게 차려요. 한 고깃집에서는 로봇이 음식을 날라 오는 동안 직원이 자기가 맡은 자리의 고기 굽는 상태를 더 잘 살필 수 있게 됐어요. 옮기는 일을 로봇이 맡자 사람은 손님을 챙기는 일에 더 마음을 쓸 수 있게 된 거예요.",
+ s:["kli"]},
+{f:"store", k:["서빙 로봇"], t:"로봇과 함께 일하려면",
+ b:"로봇이 오면 직원이 새로 배워야 할 것도 생겨요. 로봇이 할 수 있는 일과 못 하는 일을 알아야 하고, 손님에게 로봇에서 음식을 내리는 법도 알려 줘야 해요. 손님이 몰리는 바쁜 시간에는 길이 막혀 로봇이 제대로 다니지 못하기도 해요. 다 먹은 그릇을 실어 가는 로봇은 사람이 바구니를 자꾸 들었다 내렸다 해야 해서 오히려 힘들다는 말도 있어요. 로봇이 오히려 손이 많이 간다고 느끼는 직원도 있대요.",
+ s:["kli"]},
+{f:"store", k:["서빙 로봇"], t:"로봇을 빌려 쓰는 가게",
+ b:"많은 가게가 서빙 로봇을 사지 않고 다달이 돈을 내고 빌려 써요. 한 식당 주인은 서빙 로봇과 식탁 주문 기계를 들인 뒤 직원 수를 줄여 인건비를 아꼈다고 말했어요. 한편 로봇이 늘면 로봇을 설계하는 일, 설치하고 고치는 일, 파는 일처럼 로봇과 관련된 새 일자리가 생길 수 있다는 전망도 있어요.",
+ s:["hk25","ns25","et18"]},
+{f:"store", k:["무인 매장"], t:"직원 없는 가게에도 일은 있어요",
+ b:"아이스크림 가게나 과일 가게 중에는 직원 없이 손님이 물건을 골라 키오스크로 계산하는 무인 매장이 있어요. 2023년에 새로 문을 연 무인 매장은 2019년보다 10배쯤 많을 만큼 빠르게 늘었어요. 하지만 계산하는 직원이 없을 뿐, 가게 일이 사라진 것은 아니에요. 주인은 물건 상태를 살펴 진열하고, 얼마나 더 들여올지 정하고, 가게를 깨끗이 하고, 손님 불편을 해결해요. 한 무인 과일 가게 대표는 “무인 매장이어도 장사는 결국 사람이 하는 것”이라고 말했어요.",
+ s:["mk25","dh26"]},
+{f:"store", k:["무인 매장"], t:"CCTV가 지키는 가게",
+ b:"무인 매장에서는 직원 대신 CCTV 카메라가 가게를 지켜요. 주인은 멀리서 휴대전화로 가게 화면을 보다가 스피커로 말을 하기도 해요. 그래도 물건이나 돈을 훔쳐 가는 일이 자주 생겨요. 2022년에는 무인 가게 절도가 한 달에 400~500건이 넘을 만큼 늘었어요. 하루 종일 CCTV 화면을 들여다보느라 지친다는 주인도 있어요.",
+ s:["ytn24","ytn23","tf2"]},
+{f:"store", k:["조리 로봇"], t:"급식실에 온 조리 로봇",
+ b:"2023년 서울의 한 중학교 급식실에 튀김, 볶음, 국을 맡는 조리 로봇 4대가 처음 들어왔어요. 뜨거운 기름 앞에서 오래 일하면 요리할 때 나오는 연기와 아주 작은 먼지(조리흄)를 많이 마셔 건강을 해칠 수 있기 때문이에요. 로봇이 온 뒤 튀김을 만들 때 조리사가 이 연기를 마시는 시간은 평균 122분에서 9분으로 줄었어요. 한 학생은 튀김이 전체적으로 바삭해졌다고 말했어요.",
+ s:["ns23","hg23"]},
+{f:"store", k:["조리 로봇"], t:"로봇에게 일을 맡기는 조리사",
+ b:"조리 로봇을 움직이는 것도 사람이에요. 조리사가 재료를 통에 담아 올려 두고, 태블릿으로 메뉴에 맞는 온도와 시간을 고르면 로봇 팔이 음식을 튀겨요. 로봇에 사람이 가까이 가면 센서가 알아채고 저절로 멈추는 안전장치도 있어요. 2025년 제주의 한 고등학교에서는 AI 조리 로봇이 튀김, 볶음, 면 삶기까지 맡았고, 조리실의 해로운 물질이 크게 줄었다는 측정 결과가 나왔어요.",
+ s:["md24","jj24","sc25"]},
+{f:"store", k:["배달 로봇"], t:"인도를 다니는 배달 로봇",
+ b:"2023년 11월 17일부터 안전 인증을 받은 배달 로봇은 사람처럼 인도와 횡단보도를 다닐 수 있게 됐어요. 인증을 받으려면 정해진 구역만 다니기, 횡단보도 건너기 같은 16가지 시험을 통과해야 해요. 로봇은 무게 500kg 이하, 빠르기 시속 15km 이하여야 하고, 로봇을 운영하는 쪽은 꼭 보험에 들어야 해요.",
+ s:["motie"]},
+{f:"store", k:["배달 로봇"], t:"로봇을 지켜보는 ‘로봇 관제사’",
+ b:"배달 로봇은 혼자 다니는 것처럼 보이지만, 멀리서 화면으로 로봇을 지켜보는 ‘로봇 관제사’가 있어요. 관제사 한 명이 여러 대의 로봇 상태를 확인하고, 급한 일이 생기면 원격으로 조종해 도와줘요. 밤에 다니는 로봇도 있어서 밤에 일하는 관제사도 있어요. 로봇 회사가 관제사를 뽑는 공고를 내면서 새로운 일자리로 소개되기도 했어요.",
+ s:["ctrl"]},
+{f:"store", k:["배달 로봇"], t:"빨간불에 건넌 배달 로봇",
+ b:"2024년 12월 인천 송도에서 배달 로봇이 빨간불에 횡단보도를 건너다 차와 부딪혔어요. 차들이 정지선을 넘어 서 있어 로봇이 신호등을 잘 알아보지 못하자, 관제센터 사람이 원격으로 조종하던 중에 일어난 일이에요. 다친 사람은 없었지만, 로봇이 사고를 내면 누구 책임인지를 두고 이야기가 이어졌어요.",
+ s:["mtn24","law"]},
+{f:"store", k:["AI 전화"], t:"가게 전화를 대신 받는 AI",
+ b:"요리하느라 바쁜 사장님 대신 AI가 가게 전화를 받기도 해요. 주차가 되는지, 몇 시에 문을 여는지처럼 자주 묻는 질문에 답하고, 예약 날짜와 인원을 받아 정리해 줘요. 사람이 손으로 예약 장부를 쓰다 보면 이름을 잘못 적거나 기록을 잃어버리기도 하는데, 이런 실수를 줄이려는 거예요.",
+ s:["tel","inews","et19"]},
+
+/* ───── 공장과 택배 ───── */
+{f:"factory", k:["물류 로봇"], t:"선반이 걸어오는 창고",
+ b:"인터넷으로 물건을 사면 큰 물류 창고에서 그 물건을 찾아 상자에 담아 보내요. 예전에는 일하는 사람이 넓은 창고를 돌아다니며 물건을 찾아야 했어요. 요즘은 바닥을 다니는 로봇이 물건이 든 선반을 통째로 들어 일하는 사람 앞까지 가져오는 창고가 있어요. 사람은 제자리에서 필요한 물건을 꺼내 담으면 돼요.",
+ s:["mtn22","zd26"]},
+{f:"factory", k:["물류 로봇"], t:"오가는 일은 로봇, 집는 일은 사람",
+ b:"한 물류 창고 책임자는 로봇이 온 뒤 물건 있는 곳까지 오가는 일은 모두 로봇이 맡고, 사람은 물건을 집는 일만 하게 됐다고 말했어요. 오가는 일이 줄자 일이 더 정확하고 빨라졌대요. 다른 창고에서는 로봇을 들인 뒤 한 사람이 한 시간에 처리하는 상자 수가 예전 방식보다 1.5배쯤 늘었다고 해요. 로봇이 짐을 나르니 일하는 사람이 덜 지친다는 이야기도 있어요.",
+ s:["mtn26","mt22","zd23"]},
+{f:"factory", k:["물류 로봇"], t:"운전하는 사람이 없는 지게차",
+ b:"무거운 짐판(팔레트)을 들어 옮기는 지게차 중에는 사람이 운전하지 않아도 스스로 움직이는 무인 지게차가 있어요. 무인 지게차가 짐을 가져오면 선반 안을 오가는 작은 로봇이 받아서 정해진 자리에 넣어요. 여러 대의 로봇이 한꺼번에 다닐 때 서로 부딪히지 않도록 길을 계획하는 것도 중요한 연구 주제예요.",
+ s:["zd26","ks"]},
+{f:"factory", k:["택배 분류 로봇"], t:"바코드를 읽고 길을 정하는 기계",
+ b:"택배 상자가 컨베이어 벨트를 지나가면 기계가 상자에 붙은 바코드를 순식간에 읽어요. 그러면 벨트 곳곳에 달린 작은 바퀴가 돌아가며 상자를 배달할 동네별 길로 보내요. 예전에는 택배 기사들이 벨트 앞에 줄지어 서서 주소를 하나하나 보고 자기 동네 상자를 골라냈어요. 이 기계로 상자를 고르는 시간이 절반쯤으로 줄었다는 기사도 있어요.",
+ s:["nd17","dl"]},
+{f:"factory", k:["택배 분류 로봇"], t:"배달은 더 일찍, 상자는 덜 망가지게",
+ b:"상자를 고르는 시간이 줄자 택배 기사가 배달을 나가는 시간도 빨라졌어요. 한 터미널에서는 오후 2시쯤 나가던 배달을 오전 9시에 나갈 수 있게 되어, 오전에도 택배를 받을 수 있게 됐어요. 기계가 기사 발 앞까지 상자를 가져다주니 상자가 망가질 일도 줄었어요. 하지만 이런 기계가 없는 지역의 작은 터미널에서는 기사들이 몇 시간씩 직접 상자를 고른다는 기사(2021년)도 있어요.",
+ s:["hkm17","sc21"]},
+{f:"factory", k:["택배 분류 로봇"], t:"분류를 돕는 사람들",
+ b:"기계가 상자를 동네별로 나눠도, 택배 기사 대신 상자를 골라 주는 ‘분류 도우미’가 일해요. 분류 일이 자동화되면서 이런 도우미가 늘어나 일자리가 오히려 늘었다는 기사도 있어요. 택배 기사가 너무 오래 일한다는 걱정이 커지자, 택배 회사와 일하는 사람들이 분류 일을 두고 약속(합의)을 만들기도 했어요.",
+ s:["dl","sc21"]},
+{f:"factory", k:["스마트 공장"], t:"기계의 몸 상태를 알려 주는 AI",
+ b:"공장 기계의 모터 안에는 빙글빙글 도는 부품이 있어요. 여기에 센서를 붙이면 떨림(진동)을 계속 재서 보내요. AI는 이 떨림을 예전 기록, 다른 기계의 기록과 비교해 지금 상태가 어떤지, 언제쯤 고장 날 것 같은지 미리 알려 줘요. 사람은 그 알림을 보고 부품을 자세히 점검해서 사고를 막아요.",
+ s:["in21"]},
+{f:"factory", k:["스마트 공장"], t:"정해진 날 말고 필요한 날에",
+ b:"예전에는 기계를 정해진 시간만큼 쓰면 고장이 없어도 완전히 분해해서 점검했어요. AI가 기계 상태를 알려 주면서, 이제는 상태를 보고 필요할 때 점검하는 공장이 생겼어요. 기계가 갑자기 멈춰 공장 전체가 서는 일을 미리 막을 수 있어요. 관리하는 사람은 휴대전화나 컴퓨터로 여러 기계의 상태를 한꺼번에 살펴요.",
+ s:["in21","ndy21"]},
+{f:"factory", k:["AI 검사","스마트 공장"], t:"눈 대신 카메라로 불량을 찾아요",
+ b:"공장에서는 만든 물건에 흠집이나 잘못된 곳이 없는지 검사해요. 예전에는 사람이 눈으로 하나하나 살펴야 했어요. 요즘은 카메라가 지나가는 물건을 찍고, AI가 사진을 보고 불량을 골라내는 공장이 늘고 있어요. 물건이 빠르게 지나가도 생산 속도를 늦추지 않고 검사할 수 있어요.",
+ s:["zd19","et25"]},
+{f:"factory", k:["AI 검사"], t:"AI도 틀릴 때가 있어요",
+ b:"AI가 멀쩡한 물건을 불량이라고 잘못 고르는 일도 있어요. 불량품 사진이 부족하면 AI가 무엇이 불량인지 제대로 배우기 어렵기 때문이에요. 만드는 물건이나 공장 조건이 바뀌면 AI의 실력이 떨어지기도 해요. 그래서 AI를 만드는 사람들은 AI가 계속 새로 배울 수 있는 방법을 연구해요.",
+ s:["kidd1","kidd2"]},
+{f:"factory", k:["AI 검사"], t:"AI를 가르치는 사람, 데이터 라벨러",
+ b:"AI가 개와 고양이를 구별하려면 먼저 사람이 사진마다 ‘개’, ‘고양이’라고 이름표를 붙여 보여 줘야 해요. 이렇게 사진이나 글, 소리에 이름표를 붙여 AI가 배울 자료를 만드는 사람을 ‘데이터 라벨러’라고 해요. 대학생, 주부, 회사원, 은퇴한 어른까지 여러 사람이 이 일을 하고 있어요. 공장 검사용 AI도 사람이 ‘흠집’, ‘정상’이라고 표시한 사진으로 배워요.",
+ s:["koddi","sc25b","et20"]},
+{f:"factory", k:["협동 로봇"], t:"울타리 없이 사람 옆에서",
+ b:"예전 공장 로봇은 힘이 세고 빨라서, 사람이 다치지 않게 울타리 안에서만 일했어요. 협동 로봇은 사람이 가까이 오면 속도를 줄이거나 멈추고, 사람과 부딪히면 힘을 줄여 다치지 않게 해요. 그래서 울타리 없이 사람 바로 옆에서 함께 일할 수 있어요. 울타리가 없으니 자리도 적게 차지해요.",
+ s:["kist","rw"]},
+{f:"factory", k:["협동 로봇"], t:"무거운 일은 로봇에게, 가르치는 건 사람이",
+ b:"협동 로봇은 무거운 물건 들어 올리기, 똑같은 조립 되풀이하기, 상자 쌓기와 포장 같은 일을 도와요. 일하는 사람 옆에서 물건을 건네거나 옮겨 주기도 해요. 사람이 로봇 팔을 손으로 잡고 움직여 동작을 가르칠 수도 있어요. 그래서 로봇과 함께 일하려면 로봇 다루는 법을 배우는 교육이 꼭 필요해요.",
+ s:["rw","et18b"]},
+{f:"factory", k:["드론 배송"], t:"섬과 공원으로 날아가는 택배",
+ b:"섬이나 넓은 공원으로 드론이 생활용품, 택배, 먹거리를 배달해요. 2025년에는 우리나라 166곳(섬 44곳, 공원 122곳)에서 드론 배송을 했어요. 섬 주민이 잡은 수산물을 드론에 실어 뭍으로 보내기도 해요. 드론은 미리 정해 둔 하늘길로 날고, 지금 어디쯤 있는지 화면으로 실시간 확인하며 운영해요.",
+ s:["kr25"]},
+{f:"factory", k:["드론 배송"], t:"급한 물건을 하늘로",
+ b:"드론은 길이 막혀도 하늘로 날아갈 수 있어서, 응급 혈액처럼 급한 물건을 옮기는 시험도 하고 있어요. 섬마을에 상비약을 드론으로 보내는 방법도 검토하고 있어요. 그런데 약은 먹는 방법과 주의할 점을 잘 알려 줘야 해서, 약사들은 드론으로 보낼 때도 안전하게 설명할 방법을 함께 찾아야 한다고 말해요.",
+ s:["nc","kk26"]},
+{f:"factory", k:["드론 배송"], t:"하늘길을 지켜보는 사람들",
+ b:"배송 드론, 점검 드론처럼 여러 드론이 매일 수없이 날게 되면 하늘길을 정리해 줄 사람이 필요해요. 그래서 비행기에 관제사가 있듯이 드론을 운용하고 관제하는 사람이 새로 필요해질 거라는 전망이 있어요. 드론을 점검하고 고치는 정비 전문가, 드론 배송 일정을 조율하는 운영자 같은 일도 생길 수 있대요. 실제로 드론 자격증을 준비하는 사람도 늘고 있어요.",
+ s:["hkj26"]},
+
+/* ───── 도로와 교통 ───── */
+{f:"road", k:["하이패스"], t:"멈추지 않고 내는 통행료",
+ b:"하이패스가 없는 차는 고속도로 요금소에 멈춰 서서 직원에게 통행료를 내요. 하이패스 단말기를 단 차는 요금소를 지나가기만 하면 무선 통신으로 통행료가 저절로 계산돼요. 차로 사이의 턱을 없애고 여러 차로를 넓게 이은 ‘다차로 하이패스’에서는 달리던 속도 그대로 지나갈 수 있어요.",
+ s:["hp","st"]},
+{f:"road", k:["하이패스"], t:"단말기가 없어도 번호판으로",
+ b:"2024년 5월부터 고속도로 요금소 9곳에서는 카메라가 번호판을 읽어, 하이패스 단말기가 없는 차도 멈추지 않고 지나가게 하는 ‘스마트 톨링’을 시험했어요. 미리 등록한 카드로 돈이 나가거나, 정해진 날짜 안에 직접 내면 돼요. 요금소에서 일하는 사람이 수천 명이라서, 기계가 더 많은 일을 맡게 되면 이분들이 어떤 일을 하게 될지 함께 고민해야 한다는 목소리도 있어요.",
+ s:["st","wk"]},
+{f:"road", k:["무인 주차장"], t:"번호판을 읽는 주차장",
+ b:"많은 주차장에서는 들어오는 차의 번호판을 카메라가 읽고, 나갈 때 머문 시간만큼 요금을 계산해요. 예전에는 주차 관리원이 입구에서 주차권을 주고 요금을 받았어요. 바닥이나 천장의 센서가 빈자리를 찾아 휴대전화로 알려 주는 곳도 있어요. 빈자리를 알려 주자 주차할 곳을 찾아 헤매는 시간이 줄었다는 결과도 있어요.",
+ s:["pk19","pk"]},
+{f:"road", k:["무인 주차장"], t:"차단기가 안 열리면?",
+ b:"무인 주차장에서 요금이 잘못 계산되거나 차단기가 안 올라가면 운전자는 곤란해져요. 그래서 여러 주차장의 CCTV를 한곳에서 지켜보며 기계 고장이나 사고를 처리하는 ‘관제’ 일이 생겼어요. 경기도 파주시는 밤과 휴일에도 이런 문제를 도와주는 24시간 전화 상담실을 시험 운영하고 있어요.",
+ s:["pk","aj22","hd"]},
+{f:"road", k:["버스 도착 알림"], t:"버스가 언제 올지 어떻게 알까?",
+ b:"버스에는 위치를 알려 주는 장치(GPS)와 통신 장치가 달려 있어요. 버스가 지금 어디를 달리는지가 교통 정보 센터로 모이면, 컴퓨터가 정류장까지 걸릴 시간을 계산해 정류장 안내판과 휴대전화로 알려 줘요. 서울은 2004년에 이런 버스 정보 시스템을 만들기 시작했어요.",
+ s:["bis","bis19"]},
+{f:"road", k:["버스 도착 알림"], t:"기다리는 시간이 달라졌어요",
+ b:"버스가 몇 분 뒤에 오는지 알면 정류장에서 무작정 기다리지 않아도 돼요. 막차가 이미 지나갔는지도 알려 줘서, 밤늦게 오지 않을 버스를 기다리는 일이 줄었어요. 버스 도착을 소리로도 알려 주면 앞이 잘 보이지 않는 사람도 어떤 버스가 오는지 알 수 있어요.",
+ s:["last","bis12"]},
+{f:"road", k:["버스 도착 알림","AI 신호등"], t:"도시의 교통을 지켜보는 센터",
+ b:"서울 교통정보센터는 도로 카메라, 버스, 교통카드 같은 곳에서 오는 정보를 한곳에 모아요. 이곳 사람들은 그 정보로 막히는 길을 살피고, 사고 같은 갑작스러운 일에 대응하고, 버스 간격을 조정해요. 큰 화면으로 교통과 재난 상황을 24시간 지켜봐요.",
+ s:["topis","topis3"]},
+{f:"road", k:["자율주행 버스"], t:"새벽 3시 30분의 자율주행 버스",
+ b:"서울에는 새벽 3시 30분에 출발하는 자율주행 버스가 있어요. 보통 첫차보다 30분쯤 먼저 출발해서, 환경미화원이나 경비원처럼 아주 일찍 일하러 가는 사람들을 태워요. 원래 첫차가 늘 꽉 차서 더 일찍, 더 많이 다니게 해 달라는 요청이 많았거든요. 한 승객은 몇 년 동안 서서 다니다 이제 앉아서 가니 좋다고 말했어요.",
+ s:["a160","sc24"]},
+{f:"road", k:["자율주행 버스"], t:"운전석에 앉아 있는 사람",
+ b:"2024년에 처음 달린 새벽 자율주행 버스의 운전석에는 사람이 앉아 있어요. 대부분은 핸들을 잡지 않고 버스가 스스로 움직이지만, 짧은 거리에서 차로를 여러 번 바꿔야 하는 곳에서는 사람이 핸들을 잡아요. 운전석과 핸들이 아예 없는 청계천 자율주행 버스에도 시험 운전자가 함께 타요. 자율주행 버스는 안전을 위해 서서 타는 것을 허락하지 않아요.",
+ s:["gs24","cg","a160"]},
+{f:"road", k:["자율주행 버스"], t:"아직 어려운 순간",
+ b:"자율주행 버스는 정지선에 맞춰 정확하게 서고 부드럽게 달려요. 하지만 노란불이 빨간불로 바뀌는 애매한 순간에는 갑자기 멈추기도 해요. 처음 운행하던 날에는 사람이 운전할 때보다 느리고 급하게 서는 일이 잦다는 지적도 있었어요. 2026년에는 어린이·노인 보호구역까지 사람이 운전하지 않고 모든 구간을 자율주행으로 달리는 노선이 처음 생겼어요.",
+ s:["hk26","sc24","a741"]},
+{f:"road", k:["스마트 횡단보도"], t:"말을 거는 횡단보도",
+ b:"어떤 횡단보도는 바닥에도 신호등 불빛이 켜져서, 휴대전화를 보며 걷는 사람도 신호를 알 수 있어요. 빨간불일 때 차도 쪽으로 다가서면 센서가 알아채고 “뒤로 물러나 주세요” 같은 목소리로 알려 줘요. 차가 다가온다고 보행자에게 알려 주거나, 사람이 있으니 조심하라고 운전자에게 알려 주는 장치도 있어요.",
+ s:["sw","sw21"]},
+{f:"road", k:["스마트 횡단보도"], t:"천천히 걷는 사람을 기다려 주는 초록불",
+ b:"AI 카메라가 횡단보도를 지켜보다가, 초록불이 끝나 가는데 아직 건너는 사람이 있으면 초록불을 몇 초 더 늘려 줘요. 걸음이 느린 어르신이나 어린이, 몸이 불편한 사람이 안전하게 다 건너도록 돕는 거예요. 늘리는 시간은 곳마다 달라요. 충주시는 10초로 정했는데, 너무 길게 늘리면 차가 오래 기다려야 하기 때문이래요.",
+ s:["sc22","ytn26","sg25"]},
+{f:"road", k:["스마트 횡단보도"], t:"아이들 곁을 지키는 어르신들",
+ b:"학교 가는 길에서는 교통안전 지킴이 어르신들이 아이들을 살펴요. 신호등이 없는 길에서 차 사이를 지나는 아이의 손을 잡고 횡단보도를 함께 건너 주기도 해요. 노인 일자리 사업에 참여하는 어르신들이 이 일을 많이 맡고 있어요.",
+ s:["dm26","mh21"]},
+{f:"road", k:["AI 신호등"], t:"교차로를 보는 AI",
+ b:"2023년 서울 노원구의 몇몇 교차로에는 AI 카메라와 라이다(빛으로 거리를 재는 센서)가 설치됐어요. 방향마다 차가 얼마나 많은지, 얼마나 빨리 달리는지를 계속 재고, 컴퓨터가 그 자료로 알맞은 신호 시간을 계산해요. 늘 똑같은 시간마다 바뀌던 신호가 그때그때 상황에 맞춰 바뀌게 된 거예요.",
+ s:["x23","x"]},
+{f:"road", k:["AI 신호등"], t:"구급차가 오면 초록불",
+ b:"구급차나 소방차가 다가오면 교차로 신호를 저절로 바꿔 먼저 지나가게 하는 ‘긴급차량 우선 신호’가 있어요. 강릉시는 이런 지능형 교통 시스템을 쓴 뒤 긴급차량이 도착하는 시간이 크게 줄었다고 밝혔어요. 강릉시 도시정보센터에서는 지금 사람이 24시간 자료를 보며 상황을 판단하는데, 앞으로는 AI가 일부를 맡게 할 계획이래요.",
+ s:["x","gn26"]},
+{f:"road", k:["무인 지하철"], t:"기관사가 없는 지하철",
+ b:"2011년에 문을 연 신분당선은 기관사 없이 컴퓨터가 운전하는 지하철이에요. 열차 맨 앞에도 운전석이 없어요. 대신 열차에는 안전요원이 타고, 관제센터의 관제사가 열차를 지켜보다 문제가 생기면 필요한 조치를 해요. 불이 나는 것 같은 비상 상황에서 누가 어떻게 승객을 도울지는 계속 고민해야 할 문제로 꼽혀요.",
+ s:["rj13","sc16","kh25"]}
+];
+
+/* 카드 번호 매기기 */
+var counters = {};
+CARDS.forEach(function(c){
+  counters[c.f] = (counters[c.f]||0) + 1;
+  c.n = counters[c.f];
+  var fd = fieldOf(c.f);
+  c.id = fd.short + c.n;
+  c.hay = norm(c.t + " " + c.b + " " + c.k.join(" "));
+});
+
+function fieldOf(id){ for (var i=0;i<FIELDS.length;i++){ if (FIELDS[i].id===id) return FIELDS[i]; } return FIELDS[0]; }
+function norm(s){ return String(s).toLowerCase().replace(/\s+/g,""); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+/* 띄어쓰기를 무시하고 찾은 곳을 원래 글자 위치로 돌려 표시하기 */
+function ranges(text, needles){
+  var map = [], ns = "";
+  for (var i=0;i<text.length;i++){ var ch = text[i]; if (/\s/.test(ch)) continue; map.push(i); ns += ch.toLowerCase(); }
+  var out = [];
+  needles.forEach(function(nd){
+    if (!nd) return;
+    var from = 0, at;
+    while ((at = ns.indexOf(nd, from)) !== -1){
+      out.push([map[at], map[at+nd.length-1]+1]);
+      from = at + nd.length;
+    }
+  });
+  out.sort(function(a,b){ return a[0]-b[0] || b[1]-a[1]; });
+  var merged = [];
+  out.forEach(function(r){
+    var last = merged[merged.length-1];
+    if (last && r[0] <= last[1]) { last[1] = Math.max(last[1], r[1]); } else { merged.push([r[0], r[1]]); }
+  });
+  return merged;
+}
+function hl(text, needles){
+  if (!needles.length) return esc(text);
+  var rs = ranges(text, needles), html = "", pos = 0;
+  rs.forEach(function(r){ html += esc(text.slice(pos, r[0])) + "<mark>" + esc(text.slice(r[0], r[1])) + "</mark>"; pos = r[1]; });
+  return html + esc(text.slice(pos));
+}
+
+/* 찾기: 띄어쓰기를 빼고 통째로 찾거나, 낱말마다 다 들어 있으면 찾은 것으로 */
+function needlesOf(q){
+  var full = norm(q);
+  if (!full) return [];
+  var parts = q.trim().split(/\s+/).map(norm).filter(Boolean);
+  var list = [full];
+  if (parts.length > 1) parts.forEach(function(p){ if (list.indexOf(p) === -1) list.push(p); });
+  return list;
+}
+function hit(card, q){
+  var full = norm(q);
+  if (!full) return true;
+  if (card.hay.indexOf(full) !== -1) return true;
+  var parts = q.trim().split(/\s+/).map(norm).filter(Boolean);
+  return parts.length > 1 && parts.every(function(p){ return card.hay.indexOf(p) !== -1; });
+}
+
+var state = { f:"store", chip:"전체", q:"" };
+var $tabs = document.getElementById("tabs"), $chips = document.getElementById("chips"),
+    $q = document.getElementById("q"), $clear = document.getElementById("clear"),
+    $status = document.getElementById("status"), $others = document.getElementById("others"),
+    $cards = document.getElementById("cards"), $webbtn = document.getElementById("webbtn"),
+    $srclist = document.getElementById("srclist"), $totop = document.getElementById("totop");
+
+/* 주소에서 분야 정하기 (?f=store | factory | road 또는 1·2·3) */
+(function(){
+  var m = /[?&]f=([^&#]+)/.exec(location.search);
+  if (!m) return;
+  var v = decodeURIComponent(m[1]);
+  var byNum = {"1":"store","2":"factory","3":"road"};
+  if (byNum[v]) v = byNum[v];
+  if (FIELDS.some(function(f){ return f.id===v; })) state.f = v;
+})();
+
+function setColor(){
+  document.documentElement.style.setProperty("--fc", "var(--" + state.f + ")");
+}
+
+function renderTabs(){
+  $tabs.innerHTML = FIELDS.map(function(f){
+    var n = CARDS.filter(function(c){ return c.f===f.id && hit(c, state.q); }).length;
+    var tot = CARDS.filter(function(c){ return c.f===f.id; }).length;
+    var ct = state.q ? ("찾은 자료 " + n + "개") : ("자료 " + tot + "개");
+    return '<button class="tab" type="button" data-f="'+f.id+'" style="--fc:var(--'+f.id+')" aria-pressed="'+(f.id===state.f)+'">' +
+      '<span class="ic" aria-hidden="true">'+f.icon+'</span><span class="nm">'+esc(f.name)+'</span><span class="ct">'+ct+'</span></button>';
+  }).join("");
+}
+
+function renderChips(){
+  var f = fieldOf(state.f);
+  function chip(k, cls){
+    return '<button class="chip'+(cls?' '+cls:'')+'" type="button" data-k="'+esc(k)+'" aria-pressed="'+(state.chip===k)+'">'+esc(k)+'</button>';
+  }
+  $chips.innerHTML =
+    '<div class="chipline"><span class="lab">교재 출발 검색어</span>' + chip("전체") + f.start.map(function(k){ return chip(k,"start"); }).join("") + '</div>' +
+    '<div class="chipline"><span class="lab">더 찾아볼 낱말</span>' + f.more.map(function(k){ return chip(k); }).join("") + '</div>';
+}
+
+function renderCards(){
+  var f = fieldOf(state.f), nd = needlesOf(state.q);
+  var list = CARDS.filter(function(c){
+    return c.f===state.f && (state.chip==="전체" || c.k.indexOf(state.chip)!==-1) && hit(c, state.q);
+  });
+  if (!list.length){
+    $cards.innerHTML = '<div class="empty">이 조건에 맞는 자료가 없어요.<br>낱말을 바꾸거나 ‘전체’를 눌러 보세요.</div>';
+  } else {
+    $cards.innerHTML = list.map(function(c){
+      var kws = c.k.map(function(k){ return '<button class="kw" type="button" data-k="'+esc(k)+'">#'+esc(k)+'</button>'; }).join("");
+      var src = c.s.map(function(id){ return SRC[id] ? SRC[id].s : id; });
+      src = src.filter(function(v,i){ return src.indexOf(v)===i; }).join(" · ");
+      return '<article class="card"><div class="top"><span class="no">'+c.id+'</span>'+kws+'</div>' +
+        '<h3>'+hl(c.t, nd)+'</h3><p>'+hl(c.b, nd)+'</p><div class="src">출처: '+esc(src)+'</div></article>';
+    }).join("");
+  }
+  /* 상태 줄 */
+  var bits = [];
+  bits.push('<b>'+esc(f.name)+'</b>');
+  if (state.chip !== "전체") bits.push('‘'+esc(state.chip)+'’');
+  if (state.q.trim()) bits.push('찾은 낱말 ‘'+esc(state.q.trim())+'’');
+  $status.innerHTML = bits.join(" · ") + ' 자료 <b>' + list.length + '개</b>';
+  /* 다른 분야에서 찾은 자료 */
+  if (state.q.trim()){
+    var btns = FIELDS.filter(function(x){ return x.id!==state.f; }).map(function(x){
+      var n = CARDS.filter(function(c){ return c.f===x.id && hit(c, state.q); }).length;
+      return n ? '<button class="btn" type="button" data-go="'+x.id+'">'+x.icon+' '+esc(x.name)+'에도 '+n+'개 있어요</button>' : "";
+    }).join("");
+    $others.innerHTML = btns;
+  } else { $others.innerHTML = ""; }
+  /* 웹에서 더 찾기 */
+  var term = state.q.trim() || (state.chip!=="전체" ? state.chip + " 일자리" : f.web);
+  $webbtn.href = "https://search.naver.com/search.naver?where=news&query=" + encodeURIComponent(term);
+  $webbtn.textContent = "‘" + term + "’ 뉴스 기사 찾아보기 ↗";
+  $clear.hidden = !state.q;
+}
+
+function renderAll(){ setColor(); renderTabs(); renderChips(); renderCards(); }
+
+function renderSources(){
+  var html = "";
+  FIELDS.forEach(function(f){
+    var ids = [];
+    CARDS.forEach(function(c){ if (c.f===f.id) c.s.forEach(function(id){ if (ids.indexOf(id)===-1) ids.push(id); }); });
+    html += '<h4>'+f.icon+' '+esc(f.name)+'</h4><ol>' + ids.map(function(id){
+      var s = SRC[id]; if (!s) return "";
+      return '<li><a href="'+esc(s.u)+'" target="_blank" rel="noopener">'+esc(s.l)+'</a></li>';
+    }).join("") + '</ol>';
+  });
+  $srclist.innerHTML = html;
+}
+
+function go(f){
+  state.f = f; state.chip = "전체";
+  try { history.replaceState(null, "", "?f=" + f); } catch(e) {}
+  renderAll();
+}
+
+$tabs.addEventListener("click", function(e){
+  var b = e.target.closest("[data-f]"); if (!b) return;
+  if (b.getAttribute("data-f") !== state.f) go(b.getAttribute("data-f"));
+});
+$chips.addEventListener("click", function(e){
+  var b = e.target.closest("[data-k]"); if (!b) return;
+  state.chip = b.getAttribute("data-k");
+  renderChips(); renderCards();
+});
+$cards.addEventListener("click", function(e){
+  var b = e.target.closest(".kw"); if (!b) return;
+  state.chip = b.getAttribute("data-k");
+  renderChips(); renderCards();
+  $chips.scrollIntoView({behavior:"smooth", block:"center"});
+});
+$others.addEventListener("click", function(e){
+  var b = e.target.closest("[data-go]"); if (!b) return;
+  go(b.getAttribute("data-go"));
+});
+$q.addEventListener("input", function(){ state.q = $q.value; renderTabs(); renderCards(); });
+$q.addEventListener("keydown", function(e){ if (e.key === "Enter") { $q.blur(); } });
+$clear.addEventListener("click", function(){ $q.value = ""; state.q = ""; renderTabs(); renderCards(); $q.focus(); });
+window.addEventListener("scroll", function(){ $totop.hidden = window.scrollY < 700; }, {passive:true});
+$totop.addEventListener("click", function(){ window.scrollTo({top:0, behavior:"smooth"}); });
+
+renderSources();
+renderAll();
+})();
+</script>
+</body>
+</html>
