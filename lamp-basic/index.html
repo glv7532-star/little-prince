@@ -285,7 +285,7 @@ function recSum(){
   const row=(q,a)=>`<li><span class="q">${q}</span><span>${a}</span></li>`,todo=`<span class="t2">이 단계를 마치면 여기에 나와요.</span>`,W1={light:"밝기",sound:"소리",temp:"온도"};
   const okd=REC.s1.filter(r=>r.ok),d=okd[okd.length-1];
   let s=row("[1단계] 내가 설계한 가로등(2세대)",d?`감지 장치: <b>${SNAME[d.sensor].split(" (")[0]}</b><br>제어 장치: ( <b>${W1[d.sensor]}</b> )가 ( <b>${d.thr}</b> )보다 ${d.sensor==="sound"?"작으면":"낮으면"} 가로등을 켠다.`:REC.s1.length?`<span class="t2">아직 성공한 설계가 없어요.</span>`:todo);
-  s+=row("[2단계] 별이 빨라졌을 때",REC.s2.after?`제때 켠 비율: 1세대 <b>${REC.s2.after[0]}</b> · 2세대 <b>${REC.s2.after[1]}</b>`:todo);
+  s+=row("[2단계] 별이 빨라졌을 때",REC.s2.after?`제때 켠 비율: 1세대 <b>${REC.s2.after[0]}</b> · 2세대 <b>${REC.s2.after[1]}</b><br><span class="t2">숫자만 쓰지 말고, 두 가로등이 일하는 모습이 어떻게 달랐는지도 써요.</span>`:todo);
   s+=row("[3단계] 구름이 지나갈 때의 차이",REC.s3.cloud?`2세대는 <b>켜졌고</b>, 3세대는 <b>꺼진 채로</b> 있었어요.`:REC.s3.before||REC.s3.final?`<span class="t2">아직 낮에 구름이 지나가는 걸 못 봤어요.</span>`:todo);
   return `<section class="recsum"><h3>교재 19쪽 [활동 3]에 옮겨 적을 것</h3><ul>${s}</ul><p class="tip">'그 까닭'을 묻는 칸은 옮겨 적지 말고 스스로 생각해서 써요.</p></section>`;
 }
